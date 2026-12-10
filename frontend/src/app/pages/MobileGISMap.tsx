@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Filter, MapPin, TrendingUp, Users, AlertTriangle } from 'lucide-react';
 import { Badge } from '../components/ui/Badge';
 import { BottomSheet } from '../components/ui/BottomSheet';
+import { BaseSelect } from '../components/ui/BaseSelect';
 
 interface BarangayData {
   name: string;
@@ -49,10 +50,7 @@ export function MobileGISMap() {
       {/* Fixed Header */}
       <header className="bg-card border-b border-border px-4 py-3 flex-shrink-0">
         <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-lg font-semibold text-foreground">Incident Heatmap</h1>
-            <p className="text-xs text-muted-foreground">Digos City, 2026</p>
-          </div>
+          <h1 className="text-lg font-semibold text-foreground">Incident Heatmap</h1>
           <button
             onClick={() => setShowFilters(!showFilters)}
             className="p-2 hover:bg-muted rounded-lg transition-colors"
@@ -65,30 +63,30 @@ export function MobileGISMap() {
         {showFilters && (
           <div className="mt-3 pt-3 border-t border-border space-y-2">
             <div>
-              <label className="text-sm font-semibold text-foreground mb-1 block">Period</label>
-              <select
+              <BaseSelect
+                label="Period"
                 value={dateRange}
-                onChange={(e) => setDateRange(e.target.value)}
-                className="w-full px-3 py-2 bg-muted border border-border rounded-lg text-sm"
-              >
-                <option value="2026-ytd">Year to Date 2026</option>
-                <option value="2026-q1">Q1 2026</option>
-                <option value="last-30">Last 30 Days</option>
-                <option value="last-90">Last 90 Days</option>
-              </select>
+                onValueChange={setDateRange}
+                options={[
+                  { value: '2026-ytd', label: 'Year to Date 2026' },
+                  { value: '2026-q1', label: 'Q1 2026' },
+                  { value: 'last-30', label: 'Last 30 Days' },
+                  { value: 'last-90', label: 'Last 90 Days' },
+                ]}
+              />
             </div>
             <div>
-              <label className="text-sm font-semibold text-foreground mb-1 block">Animal Type</label>
-              <select
+              <BaseSelect
+                label="Animal Type"
                 value={animalType}
-                onChange={(e) => setAnimalType(e.target.value)}
-                className="w-full px-3 py-2 bg-muted border border-border rounded-lg text-sm"
-              >
-                <option value="all">All Animals</option>
-                <option value="dog">Dog</option>
-                <option value="cat">Cat</option>
-                <option value="other">Other</option>
-              </select>
+                onValueChange={setAnimalType}
+                options={[
+                  { value: 'all', label: 'All Animals' },
+                  { value: 'dog', label: 'Dog' },
+                  { value: 'cat', label: 'Cat' },
+                  { value: 'other', label: 'Other' },
+                ]}
+              />
             </div>
           </div>
         )}

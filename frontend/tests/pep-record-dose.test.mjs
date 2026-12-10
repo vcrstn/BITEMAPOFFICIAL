@@ -12,8 +12,8 @@ const modal = pep.slice(pep.indexOf('{recordDose && ('), pep.indexOf('{reschedul
 test('Record Dose submits the selected product and batch identifiers and auto-selects a single eligible batch', () => {
   assert.match(pep, /inventory_id: Number\(recordForm\.inventoryItemId\)/);
   assert.match(pep, /inventory_batch_id: Number\(recordForm\.inventoryBatchId\)/);
-  assert.match(modal, /<option key=\{item\.id\} value=\{item\.id\}>/);
-  assert.match(modal, /<option key=\{batch\.id\} value=\{batch\.id\}>/);
+  assert.match(modal, /eligibleVaccineProducts\.map\(\(item\) => \(\{\s*value: String\(item\.id\),/);
+  assert.match(modal, /availableVaccineBatches\.map\(\(batch\) => \(\{\s*value: String\(batch\.id\),/);
   assert.match(modal, /inventoryBatchId: nextBatches\.length === 1 \? String\(nextBatches\[0\]\.id\) : ''/);
 });
 

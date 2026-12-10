@@ -1048,13 +1048,6 @@ export function IncidentReport() {
   const hasLocationPin = Boolean(formData.locationLat && formData.locationLng);
   const hasExactPin = hasLocationPin && formData.locationMode === 'exact';
   const locationPinStatus = pendingPin ? 'Pin selected for review' : (hasExactPin ? 'Exact pin selected' : 'Barangay only');
-  const locationStatusDetail = pendingPin
-    ? 'Confirm the selected point before saving it as the exact incident pin.'
-    : hasExactPin
-      ? 'Exact incident location has been saved.'
-    : formData.barangayId
-      ? 'Using selected barangay for mapping.'
-      : 'Select a barangay to identify the incident area.';
 
   const handleConfirmPin = () => {
     if (!pendingPin) return;
@@ -1110,13 +1103,8 @@ export function IncidentReport() {
         <form onSubmit={handleSubmit} className="mx-auto grid max-w-[1480px] grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_390px]">
           <div className="space-y-3">
           <div className="bg-card border border-border rounded-2xl p-4 lg:p-5 shadow-sm">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between mb-4">
-              <div>
-                <h2 className="text-base font-bold text-foreground">Patient Information</h2>
-                <p className="text-sm text-muted-foreground mt-1">
-                  {isEditMode ? 'Review the patient information attached to this incident.' : 'Choose an existing patient or encode a new patient record.'}
-                </p>
-              </div>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
+              <h2 className="text-base font-bold text-foreground">Patient Information</h2>
               {!isEditMode && <div className="inline-flex w-fit rounded-xl bg-muted p-1 text-sm font-semibold">
                 {(['existing', 'new'] as const).map((type) => (
                   <button
@@ -1142,10 +1130,11 @@ export function IncidentReport() {
                     placeholder="Search by name or contact number"
                     value={formData.patientSearch}
                     onChange={(e) => updateField('patientSearch', e.target.value)}
-                    helperText="Select a patient below to auto-fill available details."
                   />
                   <Select
                     label="Existing Patient *"
+                    searchable
+                    searchPlaceholder="Search patient name or contact..."
                     options={[
                       { value: '', label: filteredPatients.length ? 'Select patient' : 'No matching patients' },
                       ...filteredPatients.map((patient) => ({
@@ -1170,13 +1159,8 @@ export function IncidentReport() {
 
             {isEditMode ? (
               <div className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4">
-                <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-                  <div>
-                    <h3 className="text-sm font-bold text-foreground">Linked Patient Record</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                      Patient profile details are managed in the Patient Registry.
-                    </p>
-                  </div>
+                <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                  <h3 className="text-sm font-bold text-foreground">Linked Patient Record</h3>
                   <Button
                     type="button"
                     variant="outline"
@@ -1215,8 +1199,7 @@ export function IncidentReport() {
                 </section>
 
                 <section className="border-t border-border pt-4">
-                  <h3 className="mb-1 text-sm font-bold text-foreground">C. Patient Residential Address</h3>
-                  <p className="mb-3 text-sm text-muted-foreground">This address is separate from the Barangay of Incident and does not affect the incident map pin.</p>
+                  <h3 className="mb-3 text-sm font-bold text-foreground">C. Patient Residential Address</h3>
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     <Input label="House No. / Purok / Street *" placeholder="Enter house number, purok, subdivision, or street" value={formData.addressLine} onChange={(e) => updateField('addressLine', e.target.value)} error={errors.addressLine} />
                     <Input label="Barangay *" placeholder="Enter residential barangay" value={formData.residenceBarangay} onChange={(e) => updateField('residenceBarangay', e.target.value)} error={errors.residenceBarangay} />
@@ -1253,8 +1236,7 @@ export function IncidentReport() {
           </div>
 
           <div className="bg-card border border-border rounded-2xl p-4 lg:p-5 shadow-sm">
-            <h2 className="text-base font-bold text-foreground mb-1">Bite / Exposure Details</h2>
-            <p className="text-sm text-muted-foreground mb-4">Record the exposure details used for clinical workflow and PEP scheduling.</p>
+            <h2 className="text-base font-bold text-foreground mb-4">Bite / Exposure Details</h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
               <Input
@@ -1331,9 +1313,6 @@ export function IncidentReport() {
 
             <fieldset className="mt-5 border-t border-border pt-5">
               <legend className="px-1 text-sm font-extrabold text-foreground">Structured Exposure Assessment *</legend>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                Select every contact that occurred. The rule engine applies the highest safely supported WHO category; animal status and wound washing do not affect this suggestion.
-              </p>
 
               {isLegacyClassification && (
                 <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-900">
@@ -1446,16 +1425,11 @@ export function IncidentReport() {
           </div>
 
           <div id="who-category-review" className="bg-card border border-border rounded-2xl p-4 lg:p-5 shadow-sm">
-            <div className="flex items-start gap-3">
+            <div className="flex items-center gap-3">
               <div className="rounded-xl bg-emerald-50 p-2 text-emerald-700">
                 <ShieldCheck className="h-5 w-5" />
               </div>
-              <div>
-                <h2 className="text-base font-bold text-foreground">Rule-Based WHO Exposure Classification with Clinical Confirmation</h2>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                  This deterministic suggestion supports review only. An authorized clinic professional remains responsible for the final category.
-                </p>
-              </div>
+              <h2 className="text-base font-bold text-foreground">Rule-Based WHO Exposure Classification with Clinical Confirmation</h2>
             </div>
 
             {hasStructuredAssessment && whoSuggestion.category ? (
@@ -1465,7 +1439,6 @@ export function IncidentReport() {
                     <p className="text-xs font-extrabold uppercase tracking-wide text-emerald-700">System suggested</p>
                     <p className="mt-1 text-lg font-extrabold text-emerald-950">Suggested WHO Category: Category {whoSuggestion.category}</p>
                     <p className="mt-1 text-sm font-semibold text-emerald-900">System basis: {whoSuggestion.reason}</p>
-                    <p className="mt-2 text-xs leading-relaxed text-emerald-800">This is a rule-based suggestion. A clinic professional must confirm the final category.</p>
                   </div>
                   <div className="flex shrink-0 flex-wrap gap-2">
                     <Button type="button" size="sm" onClick={confirmSuggestedCategory}>Confirm Category {whoSuggestion.category}</Button>
@@ -1494,8 +1467,7 @@ export function IncidentReport() {
             )}
 
             <fieldset id="final-category-options" className="mt-4" aria-invalid={Boolean(errors.whoCategory || errors.whoCategoryConfirmed)}>
-              <legend className="text-sm font-extrabold text-foreground">Final WHO Category *</legend>
-              <p className="mb-3 mt-1 text-sm text-muted-foreground">Select the category to be clinically confirmed. The system suggestion is not a diagnosis or treatment order.</p>
+              <legend className="mb-3 text-sm font-extrabold text-foreground">Final WHO Category *</legend>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                 {categoryCards.map((cat) => {
                   const displayedCategory = pendingWhoOverride?.category || formData.whoCategory;
@@ -1618,6 +1590,8 @@ export function IncidentReport() {
               <div className="mt-4 space-y-4">
                 <Select
                   label="Barangay of Incident *"
+                  searchable
+                  searchPlaceholder="Search Digos barangay..."
                   options={barangayOptions}
                   value={formData.barangayId}
                   onChange={(e) => handleBarangayChange(e.target.value)}
@@ -1655,7 +1629,6 @@ export function IncidentReport() {
                       {locationPinStatus}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-600">{locationStatusDetail}</p>
                 </div>
               </div>
 
@@ -1725,10 +1698,7 @@ export function IncidentReport() {
           </div>
 
           <div className="rounded-2xl border border-border bg-card p-4 shadow-sm xl:sticky xl:top-24">
-            <div className="mb-3">
-              <h3 className="text-base font-bold text-foreground">Incident Summary</h3>
-              <p className="text-sm text-muted-foreground mt-0.5">Review key values before saving.</p>
-            </div>
+            <h3 className="mb-3 text-base font-bold text-foreground">Incident Summary</h3>
             <div className="divide-y divide-border rounded-xl border border-border overflow-hidden">
               {summaryItems.map((item) => (
                 <div key={item.label} className="grid grid-cols-[110px_minmax(0,1fr)] gap-3 bg-white px-3 py-2.5 text-sm">

@@ -25,6 +25,7 @@ import {
   X,
 } from 'lucide-react';
 import { ICON_STROKE_WIDTH } from '../components/ui/AppIcon';
+import { BaseSelect, type BaseSelectOption } from '../components/ui/BaseSelect';
 import { getDefaultPathForRole, getStoredUser, hasAuthSession } from '../../lib/auth/roleAccess';
 import { AnimatedGISBackground } from '../components/Brand/AnimatedGISBackground';
 import { BITEMAP_FONT_FAMILY, BITEMAP_LOGO_SRC } from '../components/Brand/brand';
@@ -53,27 +54,30 @@ function FilterSelect({
   label,
   value,
   onChange,
-  children,
+  options,
+  searchable = false,
+  searchPlaceholder,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
-  children: React.ReactNode;
+  options: BaseSelectOption[];
+  searchable?: boolean;
+  searchPlaceholder?: string;
 }) {
   return (
-    <label>
+    <div>
       <span className="mb-1.5 block text-xs font-extrabold uppercase tracking-wide text-slate-500">{label}</span>
-      <span className="relative block">
-        <select
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          className="h-11 w-full appearance-none rounded-xl border border-slate-200 bg-white pl-3 pr-9 text-sm font-bold text-slate-700 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/10"
-        >
-          {children}
-        </select>
-        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-      </span>
-    </label>
+      <BaseSelect
+        aria-label={label}
+        value={value}
+        onValueChange={onChange}
+        options={options}
+        searchable={searchable}
+        searchPlaceholder={searchPlaceholder}
+        triggerClassName="h-11 font-bold text-slate-700"
+      />
+    </div>
   );
 }
 
@@ -559,33 +563,38 @@ export function PublicClinics() {
                 </span>
               </label>
 
-              <FilterSelect label="Barangay" value={filters.barangay} onChange={(value) => setFilters({ ...filters, barangay: value })}>
-                <option value="All">All barangays</option>
-                {barangays.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </FilterSelect>
+              <FilterSelect
+                label="Barangay"
+                value={filters.barangay}
+                onChange={(value) => setFilters({ ...filters, barangay: value })}
+                searchable
+                searchPlaceholder="Search barangay..."
+                options={[
+                  { value: 'All', label: 'All barangays' },
+                  ...barangays.map((item) => ({ value: item, label: item })),
+                ]}
+              />
 
-              <FilterSelect label="Treatment service" value={filters.service} onChange={(value) => setFilters({ ...filters, service: value })}>
-                <option value="All">All services</option>
-                {knownServices.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </FilterSelect>
+              <FilterSelect
+                label="Treatment service"
+                value={filters.service}
+                onChange={(value) => setFilters({ ...filters, service: value })}
+                options={[
+                  { value: 'All', label: 'All services' },
+                  ...knownServices.map((item) => ({ value: item, label: item })),
+                ]}
+              />
 
               <FilterSelect
                 label="Immunoglobulin"
                 value={filters.immunoglobulin}
                 onChange={(value) => setFilters({ ...filters, immunoglobulin: value })}
-              >
-                <option value="All">Any availability</option>
-                <option value="eRIG">eRIG available</option>
-                <option value="hRIG">hRIG available</option>
-              </FilterSelect>
+                options={[
+                  { value: 'All', label: 'Any availability' },
+                  { value: 'eRIG', label: 'eRIG available' },
+                  { value: 'hRIG', label: 'hRIG available' },
+                ]}
+              />
 
               <button
                 type="button"
@@ -652,12 +661,7 @@ export function PublicClinics() {
               <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-lg lg:sticky lg:top-20">
                 <div className="border-b border-slate-100 px-5 py-4">
                   <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <h2 className="text-base font-extrabold text-slate-900">Interactive Map</h2>
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        Explore nearby animal bite treatment facilities and get directions.
-                      </p>
-                    </div>
+                    <h2 className="text-base font-extrabold text-slate-900">Interactive Map</h2>
                     {userLocation && (
                       <span className="hidden items-center gap-1 rounded-full bg-sky-50 px-2.5 py-1 text-xs font-bold text-sky-800 sm:inline-flex">
                         <LocateFixed className="h-3 w-3 text-sky-600" /> Nearest first

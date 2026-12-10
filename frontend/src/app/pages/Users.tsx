@@ -4,6 +4,7 @@ import { ICON_STROKE_WIDTH } from '../components/ui/AppIcon';
 import { Header } from '../components/Layout/Header';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
+import { BaseSelect } from '../components/ui/BaseSelect';
 import { toast } from 'sonner';
 import { getErrorMessage, usersAPI, type ApiPayload } from '../../lib/services/api';
 import { ASSIGNABLE_ROLES, getRoleLabel, getStoredUser, isSystemAdminRole, normalizeRoleKey } from '../../lib/auth/roleAccess';
@@ -148,15 +149,13 @@ function UserModal({ user, roles, isCurrentUser, onClose, onSave }: { user: User
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1">Role</label>
-              <select
+              <BaseSelect
+                label="Role"
                 value={form.role}
-                onChange={e => setForm({ ...form, role: e.target.value })}
+                onValueChange={value => setForm({ ...form, role: value })}
                 disabled={isCurrentUser}
-                className="w-full px-3 py-2 bg-input-background border border-input rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
-              >
-                {roles.map(role => <option key={role.value} value={role.value}>{role.label}</option>)}
-              </select>
+                options={roles.map(role => ({ value: role.value, label: role.label }))}
+              />
               {isCurrentUser && (
                 <p className="mt-1 text-xs text-muted-foreground">You cannot change or demote your own role.</p>
               )}
@@ -165,16 +164,16 @@ function UserModal({ user, roles, isCurrentUser, onClose, onSave }: { user: User
               )}
             </div>
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1">Status</label>
-              <select
+              <BaseSelect
+                label="Status"
                 value={form.status}
-                onChange={e => setForm({ ...form, status: e.target.value })}
+                onValueChange={value => setForm({ ...form, status: value })}
                 disabled={isCurrentUser}
-                className="w-full px-3 py-2 bg-input-background border border-input rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
-              >
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-              </select>
+                options={[
+                  { value: 'Active', label: 'Active' },
+                  { value: 'Inactive', label: 'Inactive' },
+                ]}
+              />
               {isCurrentUser && (
                 <p className="mt-1 text-xs text-muted-foreground">You cannot deactivate your own account.</p>
               )}

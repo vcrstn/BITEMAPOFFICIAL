@@ -136,7 +136,7 @@ function Toggle({ checked, onChange, disabled = false }: { checked: boolean; onC
   );
 }
 
-function SettingsCard({ title, description, icon: Icon, tone, children }: { title: string; description: string; icon: LucideIcon; tone: string; children: ReactNode }) {
+function SettingsCard({ title, description, icon: Icon, tone, children }: { title: string; description?: string; icon: LucideIcon; tone: string; children: ReactNode }) {
   return (
     <section className="rounded-2xl border border-border bg-card p-5 shadow-sm shadow-slate-900/5">
       <div className="mb-4 flex items-center gap-3">
@@ -145,7 +145,7 @@ function SettingsCard({ title, description, icon: Icon, tone, children }: { titl
         </div>
         <div>
           <h2 className="text-base font-bold text-foreground">{title}</h2>
-          <p className="text-sm text-muted-foreground">{description}</p>
+          {description && <p className="text-sm text-muted-foreground">{description}</p>}
         </div>
       </div>
       {children}
@@ -153,12 +153,12 @@ function SettingsCard({ title, description, icon: Icon, tone, children }: { titl
   );
 }
 
-function ToggleRow({ title, description, checked, onChange, disabled = false }: { title: string; description: string; checked: boolean; onChange: (value: boolean) => void; disabled?: boolean }) {
+function ToggleRow({ title, description, checked, onChange, disabled = false }: { title: string; description?: string; checked: boolean; onChange: (value: boolean) => void; disabled?: boolean }) {
   return (
     <div className="flex items-center justify-between gap-4 border-b border-border py-2.5 last:border-0">
       <div>
         <p className="text-sm font-semibold text-foreground">{title}</p>
-        <p className="text-sm leading-5 text-muted-foreground">{description}</p>
+        {description && <p className="text-sm leading-5 text-muted-foreground">{description}</p>}
       </div>
       <Toggle checked={checked} onChange={onChange} disabled={disabled} />
     </div>
@@ -390,7 +390,7 @@ export function Settings() {
           ) : isSystemAdmin ? (
             <div className="space-y-5">
               <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
-                <SettingsCard title="SMS Service Configuration" description="Provider, credential status, retry policy, and test delivery" icon={MessageSquare} tone="bg-teal-50 text-teal-700">
+                <SettingsCard title="SMS Service Configuration" icon={MessageSquare} tone="bg-teal-50 text-teal-700">
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     <Select label="SMS Provider" options={smsProviderOptions} value={systemCfg.smsProvider} onChange={(event) => setSystem('smsProvider')(event.target.value)} />
                     <Input label="Sender ID" value={systemCfg.smsSenderId} onChange={(event) => setSystem('smsSenderId')(event.target.value)} placeholder="If supported by provider" />
@@ -411,10 +411,7 @@ export function Settings() {
                     </div>
                     <div className="rounded-xl border border-border bg-muted/30 p-3 md:col-span-2">
                       <div className="flex items-center justify-between gap-4">
-                        <div>
-                          <p className="text-sm font-semibold text-foreground">Retry Failed SMS</p>
-                          <p className="text-xs text-muted-foreground">Retry provider failures when supported.</p>
-                        </div>
+                        <p className="text-sm font-semibold text-foreground">Retry Failed SMS</p>
                         <Toggle checked={systemCfg.retryFailedSms} onChange={setSystem('retryFailedSms')} />
                       </div>
                     </div>
@@ -425,7 +422,7 @@ export function Settings() {
                   </div>
                 </SettingsCard>
 
-                <SettingsCard title="Security Settings" description="Password, session, and account lock policies" icon={Shield} tone="bg-rose-50 text-rose-700">
+                <SettingsCard title="Security Settings" icon={Shield} tone="bg-rose-50 text-rose-700">
                   <div className="space-y-3">
                     <ToggleRow title="Require Strong Passwords" description="Always enforced by security policy (minimum 8 characters, mixed case, number, and symbol)." checked={true} onChange={setSystem('strongPasswords')} disabled />
                     <ToggleRow title="Force Password Change" description="Apply to newly approved users." checked={systemCfg.forcePasswordChange} onChange={setSystem('forcePasswordChange')} />
@@ -438,18 +435,18 @@ export function Settings() {
                 </SettingsCard>
               </div>
 
-              <SettingsCard title="Platform Alert Settings" description="Technical and security alert routing" icon={Bell} tone="bg-emerald-50 text-emerald-700">
+              <SettingsCard title="Platform Alert Settings" icon={Bell} tone="bg-emerald-50 text-emerald-700">
                 <div className="grid grid-cols-1 gap-x-5 gap-y-1 lg:grid-cols-2">
                   <ToggleRow title="Security Alerts" description="Access-control and account security notices." checked={systemCfg.securityAlerts} onChange={setSystem('securityAlerts')} />
-                  <ToggleRow title="SMS Service Failure Alerts" description="Provider errors and failed service delivery." checked={systemCfg.smsServiceFailureAlerts} onChange={setSystem('smsServiceFailureAlerts')} />
-                  <ToggleRow title="Queue Failure Alerts" description="Background worker and queue processing failures." checked={systemCfg.queueFailureAlerts} onChange={setSystem('queueFailureAlerts')} />
-                  <ToggleRow title="Database or System Failure Alerts" description="Database, configuration, and platform health warnings." checked={systemCfg.systemFailureAlerts} onChange={setSystem('systemFailureAlerts')} />
+                  <ToggleRow title="SMS Service Failure Alerts" checked={systemCfg.smsServiceFailureAlerts} onChange={setSystem('smsServiceFailureAlerts')} />
+                  <ToggleRow title="Queue Failure Alerts" checked={systemCfg.queueFailureAlerts} onChange={setSystem('queueFailureAlerts')} />
+                  <ToggleRow title="Database or System Failure Alerts" checked={systemCfg.systemFailureAlerts} onChange={setSystem('systemFailureAlerts')} />
                 </div>
               </SettingsCard>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-              <SettingsCard title="Clinic Profile" description="Operational details for the private Animal Bite Center" icon={Building2} tone="bg-blue-50 text-blue-700">
+              <SettingsCard title="Clinic Profile" icon={Building2} tone="bg-blue-50 text-blue-700">
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   <Input label="Clinic Name" value={clinicCfg.clinicName} onChange={(event) => setClinic('clinicName')(event.target.value)} placeholder="Enter clinic name" required />
                   <Input label="Contact Email" value={clinicCfg.contactEmail} onChange={(event) => setClinic('contactEmail')(event.target.value)} type="email" placeholder="name@example.com" />
@@ -460,12 +457,12 @@ export function Settings() {
                 </div>
               </SettingsCard>
 
-              <SettingsCard title="Clinic Operational Preferences" description="Reminder timing and inventory alert preferences" icon={Bell} tone="bg-emerald-50 text-emerald-700">
+              <SettingsCard title="Clinic Operational Preferences" icon={Bell} tone="bg-emerald-50 text-emerald-700">
                 <div className="space-y-3">
-                  <ToggleRow title="SMS Reminder Preferences" description="Enable clinic PEP schedule reminder behavior." checked={clinicCfg.smsReminders} onChange={setClinic('smsReminders')} />
+                  <ToggleRow title="SMS Reminder Preferences" checked={clinicCfg.smsReminders} onChange={setClinic('smsReminders')} />
                   <Input label="Reminder Lead Time" type="number" min="0" max="30" value={clinicCfg.reminderLeadTime} onChange={(event) => setClinic('reminderLeadTime')(event.target.value)} helperText="Days before scheduled dose." />
-                  <ToggleRow title="Low Stock Alerts" description="Alert when clinic inventory drops below thresholds." checked={clinicCfg.lowStockAlerts} onChange={setClinic('lowStockAlerts')} />
-                  <ToggleRow title="Expiring Batch Alerts" description="Alert when vaccine or supply batches are nearing expiry." checked={clinicCfg.expiringBatchAlerts} onChange={setClinic('expiringBatchAlerts')} />
+                  <ToggleRow title="Low Stock Alerts" checked={clinicCfg.lowStockAlerts} onChange={setClinic('lowStockAlerts')} />
+                  <ToggleRow title="Expiring Batch Alerts" checked={clinicCfg.expiringBatchAlerts} onChange={setClinic('expiringBatchAlerts')} />
                 </div>
               </SettingsCard>
             </div>

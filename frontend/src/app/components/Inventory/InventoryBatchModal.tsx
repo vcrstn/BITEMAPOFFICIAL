@@ -151,11 +151,11 @@ export function InventoryBatchModal({
             <h2 className="text-lg font-extrabold text-foreground">
               {mode === 'add' ? 'Add Batch / Restock' : 'Inventory Lots / Batches'}
             </h2>
-            <p className="mt-0.5 text-sm font-medium text-muted-foreground">
-              {mode === 'add'
-                ? 'Record lot number, expiry date, and quantity received for a vaccine or supply product.'
-                : selectedItem?.item_name}
-            </p>
+            {mode === 'view' && selectedItem?.item_name && (
+              <p className="mt-0.5 text-sm font-medium text-muted-foreground">
+                {selectedItem.item_name}
+              </p>
+            )}
           </div>
           <div className="flex items-center gap-2">
             {mode === 'view' && canAddBatch && onSwitchToAdd && (
@@ -206,7 +206,6 @@ export function InventoryBatchModal({
                   value={formData.batch_number}
                   onChange={(event) => setFormData({ ...formData, batch_number: event.target.value })}
                   placeholder="ARV-2026-001"
-                  helperText="Lot number printed on the vaccine vial or box."
                   required
                 />
                 <Input
@@ -215,7 +214,6 @@ export function InventoryBatchModal({
                   min="1"
                   value={formData.quantity_received}
                   onChange={(event) => setFormData({ ...formData, quantity_received: event.target.value })}
-                  helperText="Number of vials/units in this lot."
                   required
                 />
               </div>
@@ -227,7 +225,6 @@ export function InventoryBatchModal({
                   type="date"
                   value={formData.expiry_date}
                   onChange={(event) => setFormData({ ...formData, expiry_date: event.target.value })}
-                  helperText="Unexpired lots are selectable in Record Dose."
                   required
                 />
                 <Input

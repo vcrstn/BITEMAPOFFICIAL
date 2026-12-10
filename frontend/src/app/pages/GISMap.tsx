@@ -253,7 +253,6 @@ export function GISMap() {
         <div className="flex min-w-0 flex-col overflow-hidden xl:sticky xl:top-24 xl:self-start rounded-2xl border border-border bg-card shadow-sm shadow-slate-900/5">
           <div className="shrink-0 border-b border-border px-5 py-4">
             <h2 className="text-base font-bold text-foreground">Barangay Incident Heatmap</h2>
-            <p className="mt-0.5 text-sm font-medium text-muted-foreground">Click a barangay or marker to inspect incident density, risk, and PEP compliance.</p>
           </div>
           <div className="relative h-[520px] md:h-[620px] xl:h-[min(720px,calc(100vh-185px))] xl:min-h-[650px]">
             {/* Inline positioning: maplibre-gl.css (unlayered) sets .maplibregl-map { position: relative },
@@ -316,7 +315,6 @@ export function GISMap() {
                     <span className="text-3xl font-bold leading-none text-foreground tabular-nums">{selectedData.total_incident_count}</span>
                     <span className="text-sm font-medium text-muted-foreground">incidents</span>
                   </div>
-                  <p className="mt-1 text-xs text-muted-foreground">Total bite cases reported</p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
@@ -394,10 +392,7 @@ export function GISMap() {
                     onChange={(event) => setLayerState((current) => ({ ...current, [def.key]: event.target.checked }))}
                     className="h-4 w-4 rounded border-slate-300 text-teal-700"
                   />
-                  <span>
-                    <span className="block text-sm font-bold text-slate-700">{def.label}</span>
-                    <span className="mt-0.5 block text-xs text-slate-500">{def.description}</span>
-                  </span>
+                  <span className="block text-sm font-bold text-slate-700">{def.label}</span>
                 </label>
               ))}
             </div>

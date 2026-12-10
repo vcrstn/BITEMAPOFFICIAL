@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { ArrowLeft, ChevronDown, MessageSquare, User } from 'lucide-react';
+import { ArrowLeft, Check, ChevronDown, MessageSquare, User } from 'lucide-react';
 import { ICON_STROKE_WIDTH } from '../components/ui/AppIcon';
 import { toast } from 'sonner';
 import { Header } from '../components/Layout/Header';
@@ -89,11 +89,15 @@ const initialFormData: PatientFormData = {
 };
 
 function SummaryRow({ label, value }: { label: string; value?: string | number | null }) {
-  const displayValue = value === null || value === undefined || value === '' ? 'Not provided' : value;
+  const isEmpty = value === null || value === undefined || value === '';
   return (
-    <div className="grid grid-cols-[120px_minmax(0,1fr)] gap-3 bg-white px-3 py-2.5 text-sm">
-      <span className="font-semibold text-slate-500">{label}</span>
-      <span className="truncate font-semibold text-slate-900">{displayValue}</span>
+    <div className="grid grid-cols-[120px_minmax(0,1fr)] items-center gap-3 bg-white px-3 py-2.5 text-sm">
+      <span className="font-semibold text-muted-foreground">{label}</span>
+      {isEmpty ? (
+        <span className="font-normal text-muted-foreground">—</span>
+      ) : (
+        <span className="truncate font-semibold text-foreground">{value}</span>
+      )}
     </div>
   );
 }
@@ -202,8 +206,23 @@ export function PatientRecordForm() {
     address: formData.legacyAddress,
   });
 
+  const hasValidContactNumber = !contactNumberError(formData.contactNumber, true);
+  const isProvinceAutoFilled = DAVAO_DEL_SUR_MUNICIPALITIES.includes(normalizePatientText(formData.cityMunicipality));
+
   const updateField = <K extends keyof PatientFormData>(field: K, value: PatientFormData[K]) => {
-    setFormData((current) => ({ ...current, [field]: value }));
+    setFormData((current) => {
+      const next = { ...current, [field]: value };
+      if (field === 'contactNumber' && contactNumberError(String(value), true)) {
+        next.smsConsent = false;
+      }
+      if (field === 'cityMunicipality') {
+        const normalizedMunicipality = normalizePatientText(String(value));
+        if (DAVAO_DEL_SUR_MUNICIPALITIES.includes(normalizedMunicipality)) {
+          next.province = 'Davao del Sur';
+        }
+      }
+      return next;
+    });
     setErrors((current) => ({ ...current, [field]: undefined }));
   };
 
@@ -345,13 +364,11 @@ export function PatientRecordForm() {
       <div className="px-5 py-5 lg:px-7 lg:py-6">
         <form onSubmit={handleSubmit} className="mx-auto grid max-w-[1480px] grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_390px]">
           <div className="space-y-3">
-            <div className="rounded-2xl border border-border bg-card p-4 shadow-sm lg:p-5">
-              <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <h2 className="text-base font-bold text-foreground">Patient Information</h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Encode the patient profile used by the registry, incident records, PEP schedules, and reminders.
-                  </p>
+            <div className="rounded-2xl border border-border bg-card p-5 shadow-sm lg:p-6">
+              <div className="mb-5 flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-wrap items-baseline gap-2.5">
+                  <h2 className="text-lg font-bold text-foreground">Patient Information</h2>
+                  <span className="text-xs font-medium text-muted-foreground">* Required fields</span>
                 </div>
                 <Button type="button" variant="outline" size="sm" onClick={() => navigate(isEditMode && id ? '/patients/' + id : '/patients')}>
                   <ArrowLeft className="h-4 w-4" />
@@ -360,32 +377,31 @@ export function PatientRecordForm() {
               </div>
 
               <section>
-                <h3 className="mb-3 text-sm font-bold text-foreground">A. Patient Identity</h3>
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+                <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">A. Patient Identity</h3>
+                <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
                   <Input label="First Name *" placeholder="Enter first name" value={formData.firstName} onChange={(event) => updateField('firstName', event.target.value)} error={errors.firstName} />
-                  <Input label="Middle Name (Optional)" placeholder="Enter full middle name" value={formData.middleName} onChange={(event) => updateField('middleName', event.target.value)} error={errors.middleName} />
+                  <Input label="Middle Name" placeholder="Enter full middle name" value={formData.middleName} onChange={(event) => updateField('middleName', event.target.value)} error={errors.middleName} />
                   <Input label="Last Name *" placeholder="Enter last name" value={formData.lastName} onChange={(event) => updateField('lastName', event.target.value)} error={errors.lastName} />
-                  <Select label="Suffix (Optional)" options={PATIENT_SUFFIX_OPTIONS} value={formData.suffix} onChange={(event) => updateField('suffix', event.target.value)} error={errors.suffix} />
+                  <Select label="Suffix" options={PATIENT_SUFFIX_OPTIONS} value={formData.suffix} onChange={(event) => updateField('suffix', event.target.value)} error={errors.suffix} />
                 </div>
               </section>
 
               <section className="mt-5 border-t border-border pt-4">
-                <h3 className="mb-3 text-sm font-bold text-foreground">B. Demographics and Contact</h3>
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+                <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">B. Demographics and Contact</h3>
+                <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
                   <Input label="Age *" type="number" min={0} max={120} step={1} inputMode="numeric" placeholder="Age" value={formData.age} onChange={(event) => updateField('age', event.target.value)} error={errors.age} />
                   <Select label="Sex *" options={[{ value: '', label: 'Select sex' }, { value: 'Male', label: 'Male' }, { value: 'Female', label: 'Female' }]} value={formData.sex} onChange={(event) => updateField('sex', event.target.value)} error={errors.sex} />
-                  <Input label={formData.smsConsent ? 'Contact Number *' : 'Contact Number (Optional)'} type="tel" inputMode="numeric" maxLength={11} placeholder="09XXXXXXXXX" value={formData.contactNumber} onChange={(event) => updateField('contactNumber', event.target.value)} error={errors.contactNumber} />
-                  <Input label="Email (Optional)" type="email" placeholder="patient@email.com" value={formData.email} onChange={(event) => updateField('email', event.target.value)} error={errors.email} />
+                  <Input label={formData.smsConsent ? 'Contact Number *' : 'Contact Number'} type="tel" inputMode="numeric" maxLength={11} placeholder="09XXXXXXXXX" value={formData.contactNumber} onChange={(event) => updateField('contactNumber', event.target.value)} error={errors.contactNumber} />
+                  <Input label="Email" type="email" placeholder="patient@email.com" value={formData.email} onChange={(event) => updateField('email', event.target.value)} error={errors.email} />
                 </div>
               </section>
 
               <section className="mt-5 border-t border-border pt-4">
-                <h3 className="mb-1 text-sm font-bold text-foreground">C. Patient Residential Address</h3>
-                <p className="mb-3 text-sm text-muted-foreground">This is the patient's residence and is separate from the location of an animal-bite incident.</p>
+                <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">C. Patient Residential Address</h3>
                 {formData.legacyAddress && !formData.addressLine && (
                   <p className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">Legacy address on file: {formData.legacyAddress}</p>
                 )}
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
                   <Input label="House No. / Purok / Street *" placeholder="Enter house number, purok, subdivision, or street" value={formData.addressLine} onChange={(event) => updateField('addressLine', event.target.value)} error={errors.addressLine} />
 
                   <div ref={barangayContainerRef} className="relative w-full">
@@ -434,7 +450,7 @@ export function PatientRecordForm() {
                       <ul
                         id="patient-barangay-listbox"
                         role="listbox"
-                        className="absolute z-30 mt-1 max-h-52 w-full overflow-y-auto rounded-xl border border-border bg-white py-1 shadow-lg"
+                        className="absolute z-50 mt-1.5 max-h-52 w-full space-y-0.5 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lg shadow-slate-900/10"
                       >
                         {filteredBarangays.length > 0 ? (
                           filteredBarangays.map((barangayName) => {
@@ -448,19 +464,20 @@ export function PatientRecordForm() {
                                     updateField('residenceBarangay', barangayName);
                                     setBarangayDropdownOpen(false);
                                   }}
-                                  className={`flex w-full items-center justify-between px-3 py-2 text-left text-sm transition-colors ${
+                                  className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2 text-left text-sm transition-colors ${
                                     isSelected
-                                      ? 'bg-emerald-50 font-semibold text-primary'
-                                      : 'text-foreground hover:bg-slate-50'
+                                      ? 'bg-teal-50/90 font-semibold text-teal-900'
+                                      : 'text-foreground hover:bg-teal-50 hover:text-teal-900'
                                   }`}
                                 >
                                   <span>{barangayName}</span>
+                                  {isSelected && <Check size={16} strokeWidth={ICON_STROKE_WIDTH} className="shrink-0 text-teal-600" />}
                                 </button>
                               </li>
                             );
                           })
                         ) : (
-                          <li className="px-3 py-2 text-xs text-muted-foreground">
+                          <li className="px-3.5 py-2 text-xs text-muted-foreground">
                             Using custom barangay "{normalizePatientText(formData.residenceBarangay)}"
                           </li>
                         )}
@@ -478,34 +495,52 @@ export function PatientRecordForm() {
                     onChange={(event) => updateField('cityMunicipality', event.target.value)}
                     error={errors.cityMunicipality}
                   />
-                  <Input label="Province *" placeholder="Enter province" value={formData.province} onChange={(event) => updateField('province', event.target.value)} error={errors.province} />
+                  <Input
+                    label="Province *"
+                    placeholder="Enter province"
+                    value={formData.province}
+                    readOnly={isProvinceAutoFilled}
+                    onChange={(event) => updateField('province', event.target.value)}
+                    error={errors.province}
+                  />
                 </div>
               </section>
             </div>
           </div>
 
           <aside className="space-y-3 xl:self-start xl:sticky xl:top-24">
-            <div className="rounded-2xl border border-border bg-card p-4 shadow-sm lg:p-5">
-              <div className="mb-3 flex items-center gap-2">
-                <div className="rounded-xl bg-emerald-50 p-2 text-primary">
-                  <MessageSquare className="h-4 w-4" />
+            <div className="rounded-2xl border border-border bg-card px-4 py-3.5 shadow-sm">
+              <div className="mb-2 flex items-center gap-2">
+                <div className="rounded-xl bg-emerald-50 p-1.5 text-primary">
+                  <MessageSquare className="h-4 w-4" strokeWidth={ICON_STROKE_WIDTH} />
                 </div>
-                <div>
-                  <h2 className="text-base font-bold text-foreground">D. SMS Reminder Permission</h2>
-                  <p className="mt-0.5 text-sm text-muted-foreground">Patient messaging permission only; treatment and clinic monitoring remain unaffected.</p>
-                </div>
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">D. SMS Reminder Permission</h2>
               </div>
               <div>
-                <label className="flex items-start gap-3 rounded-xl border border-border bg-muted/25 p-3 text-sm text-foreground">
+                <label
+                  className={`flex items-start gap-3 rounded-xl border border-border p-2.5 text-sm transition-colors ${
+                    hasValidContactNumber
+                      ? 'cursor-pointer bg-muted/25 text-foreground hover:border-primary/35'
+                      : 'cursor-not-allowed bg-slate-50/90 text-muted-foreground opacity-75'
+                  }`}
+                >
                   <input
                     type="checkbox"
                     checked={formData.smsConsent}
+                    disabled={!hasValidContactNumber}
                     onChange={(event) => updateField('smsConsent', event.target.checked)}
-                    className="mt-1 h-4 w-4 rounded border-border text-primary focus:ring-primary"
+                    className="mt-0.5 h-4 w-4 rounded border-border text-primary focus:ring-primary disabled:cursor-not-allowed"
                   />
                   <span>
-                    <span className="font-semibold">SMS Reminder Permission</span>
-                    <span className="mt-0.5 block text-sm text-muted-foreground">Patient agrees to receive vaccination appointment reminders through SMS at the contact number provided. This choice does not affect treatment or PEP scheduling.</span>
+                    <span className="font-semibold text-foreground">SMS Reminder Permission</span>
+                    <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
+                      Patient agrees to receive vaccination appointment reminders through SMS at the contact number provided. This choice does not affect treatment or PEP scheduling.
+                    </span>
+                    {!hasValidContactNumber && (
+                      <span className="mt-1 block text-xs font-medium text-muted-foreground">
+                        Enter a contact number to enable SMS reminders
+                      </span>
+                    )}
                   </span>
                 </label>
               </div>
@@ -516,23 +551,33 @@ export function PatientRecordForm() {
                 <div className="rounded-xl bg-emerald-50 p-2 text-primary">
                   <User size={18} strokeWidth={ICON_STROKE_WIDTH} />
                 </div>
-                <div>
-                  <h3 className="text-base font-bold text-foreground">Patient Summary</h3>
-                  <p className="mt-0.5 text-sm text-muted-foreground">Review before saving.</p>
-                </div>
+                <h3 className="text-base font-bold text-foreground">Patient Summary</h3>
               </div>
-              <div className="overflow-hidden rounded-xl border border-border">
-                <SummaryRow label="Patient" value={fullName || 'Not entered'} />
+              <div className="divide-y divide-border overflow-hidden rounded-xl border border-border">
+                <SummaryRow label="Patient" value={fullName} />
                 <SummaryRow label="Age / Sex" value={[formData.age, formData.sex].filter(Boolean).join(' / ')} />
                 <SummaryRow label="Contact" value={formData.contactNumber} />
                 <SummaryRow label="Residence" value={completeAddress} />
-                <SummaryRow label="SMS Permission" value={formData.smsConsent ? 'Enabled' : 'Disabled'} />
+                <div className="grid grid-cols-[120px_minmax(0,1fr)] items-center gap-3 bg-white px-3 py-2.5 text-sm">
+                  <span className="font-semibold text-muted-foreground">SMS Permission</span>
+                  <div>
+                    <span
+                      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold leading-none ${
+                        formData.smsConsent
+                          ? 'border-success/20 bg-success-bg text-success'
+                          : 'border-border bg-muted text-muted-foreground'
+                      }`}
+                    >
+                      {formData.smsConsent ? 'Enabled' : 'Disabled'}
+                    </span>
+                  </div>
+                </div>
               </div>
-              <div className="mt-4 grid gap-2">
+              <div className="mt-4 grid gap-1.5">
                 <Button type="submit" size="lg" disabled={saving} className="w-full">
                   {saving ? 'Saving...' : isEditMode ? 'Save Changes' : 'Save Patient Record'}
                 </Button>
-                <Button type="button" variant="outline" size="lg" onClick={() => navigate(isEditMode && id ? '/patients/' + id : '/patients')} className="w-full">
+                <Button type="button" variant="ghost" size="lg" onClick={() => navigate(isEditMode && id ? '/patients/' + id : '/patients')} className="w-full">
                   Cancel
                 </Button>
               </div>

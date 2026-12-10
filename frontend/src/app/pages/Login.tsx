@@ -316,7 +316,6 @@ export function Login() {
 
           <div className="mb-5 text-center [@media(max-height:760px)]:mb-4">
             <h2 className="text-[24px] font-extrabold leading-tight text-slate-900 sm:text-[26px]">Staff Sign In</h2>
-            <p className="mt-1 text-[14px] font-medium text-slate-500">Access your BITEMAP workspace</p>
           </div>
 
               <form onSubmit={handleSubmit} className="space-y-3.5">

@@ -6,6 +6,7 @@ import { Header } from '../components/Layout/Header';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
+import { BaseSelect } from '../components/ui/BaseSelect';
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '../components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '../components/ui/popover';
 import { getErrorMessage, notificationsAPI, pepScheduleAPI } from '../../lib/services/api';
@@ -413,12 +414,12 @@ function PatientIncidentCombobox({ groups, selectedIncidentId, onSelect, loading
         align="start"
         sideOffset={6}
         collisionPadding={12}
-        className="z-[9] w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-slate-200 bg-white p-0 shadow-xl shadow-slate-900/10"
+        className="z-[9] w-[var(--radix-popover-trigger-width)] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 shadow-lg"
       >
         <Command
           shouldFilter={false}
           label="Patient incident schedules"
-          className="rounded-xl bg-white selection:bg-emerald-100 [&_[data-slot=command-input-wrapper]]:h-10 [&_[data-slot=command-input-wrapper]]:border-slate-200 [&_[data-slot=command-input-wrapper]]:bg-slate-50/70 [&_[data-slot=command-input-wrapper]]:transition-shadow [&_[data-slot=command-input-wrapper]]:focus-within:ring-2 [&_[data-slot=command-input-wrapper]]:focus-within:ring-inset [&_[data-slot=command-input-wrapper]]:focus-within:ring-emerald-600/25 [&_[data-slot=command-input-wrapper]_svg]:text-emerald-700"
+          className="rounded-2xl bg-white selection:bg-emerald-100 [&_[data-slot=command-input-wrapper]]:h-10 [&_[data-slot=command-input-wrapper]]:border-slate-200 [&_[data-slot=command-input-wrapper]]:bg-slate-50/70 [&_[data-slot=command-input-wrapper]]:transition-shadow [&_[data-slot=command-input-wrapper]]:focus-within:ring-2 [&_[data-slot=command-input-wrapper]]:focus-within:ring-inset [&_[data-slot=command-input-wrapper]]:focus-within:ring-emerald-600/25 [&_[data-slot=command-input-wrapper]_svg]:text-emerald-700"
         >
           {!loading && !loadError && groups.length > 0 && (
             <CommandInput
@@ -472,7 +473,7 @@ function PatientIncidentCombobox({ groups, selectedIncidentId, onSelect, loading
                       onPointerMove={() => setKeyboardNavigation(false)}
                       data-current={isSelected ? 'true' : undefined}
                       aria-label={group.patient + ', Incident #' + group.incidentId + (group.contact_number ? ', ' + group.contact_number : '') + ', ' + group.category + ', ' + groupStatus}
-                      className={'min-h-[68px] items-center gap-2.5 rounded-lg border-l-2 px-2.5 py-2 text-slate-900! transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35 data-[current=true]:border-l-emerald-600 data-[current=true]:bg-emerald-50! data-[current=true]:shadow-[inset_0_0_0_1px_rgba(5,150,105,0.12)] data-[selected=true]:text-slate-900! ' + (keyboardNavigation
+                      className={'min-h-[68px] items-center gap-2.5 rounded-xl border-l-2 px-2.5 py-2 text-slate-900! transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/35 data-[current=true]:border-l-emerald-600 data-[current=true]:bg-emerald-50! data-[current=true]:shadow-[inset_0_0_0_1px_rgba(5,150,105,0.12)] data-[selected=true]:text-slate-900! ' + (keyboardNavigation
                         ? 'data-[selected=true]:bg-emerald-50! data-[selected=true]:shadow-[inset_0_0_0_1px_rgba(5,150,105,0.45)]'
                         : 'data-[selected=true]:bg-slate-50!')}
                     >
@@ -873,7 +874,6 @@ export function PEPSchedule() {
         <div className="mx-auto max-w-[1480px] space-y-4">
           <div className="rounded-2xl border border-border bg-white p-4 shadow-sm">
             <label className="block text-sm font-bold text-foreground">Patient Schedule</label>
-            <p className="mt-0.5 text-sm text-muted-foreground">Select a patient incident to view the PEP schedule.</p>
             <PatientIncidentCombobox
               groups={groups}
               selectedIncidentId={selectedIncidentId}
@@ -925,12 +925,6 @@ export function PEPSchedule() {
                   <Syringe className="h-4 w-4 text-primary" />
                   <h3 className="text-base font-extrabold text-foreground">Dose Schedule</h3>
                 </div>
-                <p className="mb-3 text-sm font-medium text-muted-foreground">
-                  Dose dates are recalculated when the incident date is corrected. Completed dose records keep their administration history.
-                </p>
-                <p className="mb-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700">
-                  Missed doses are flagged for follow-up. Staff may record a late dose or manually reschedule according to clinic protocol.
-                </p>
                 {overdueDoses > 0 && (
                   <div className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-bold text-rose-900">
                     This patient has an overdue dose that needs follow-up.
@@ -1092,29 +1086,31 @@ export function PEPSchedule() {
                 {doseSubmitAttempted && !recordForm.administeredDate && <p className="mt-1 text-xs font-medium text-destructive">Date administered is required.</p>}
               </div>
               <div>
-                <label htmlFor="dose-route" className="mb-1.5 block text-sm font-semibold text-foreground">Administration Route *</label>
-                <select
+                <BaseSelect
                   id="dose-route"
+                  label="Administration Route *"
                   value={recordForm.administrationRoute}
-                  onChange={(event) => setRecordForm((current) => ({ ...current, administrationRoute: event.target.value }))}
+                  onValueChange={(value) => setRecordForm((current) => ({ ...current, administrationRoute: value }))}
                   disabled={savingDose}
                   required
+                  placeholder="Select route"
                   aria-invalid={doseSubmitAttempted && !recordForm.administrationRoute ? true : undefined}
-                  className="h-10 w-full rounded-lg border border-input bg-input-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  <option value="">Select route</option>
-                  <option value="Intradermal">Intradermal</option>
-                  <option value="Intramuscular">Intramuscular</option>
-                </select>
-                {doseSubmitAttempted && !recordForm.administrationRoute && <p className="mt-1 text-xs font-medium text-destructive">Administration route is required.</p>}
+                  error={doseSubmitAttempted && !recordForm.administrationRoute ? 'Administration route is required.' : undefined}
+                  options={[
+                    { value: 'Intradermal', label: 'Intradermal' },
+                    { value: 'Intramuscular', label: 'Intramuscular' },
+                  ]}
+                />
               </div>
               <div>
-                <label htmlFor="dose-vaccine" className="mb-1.5 block text-sm font-semibold text-foreground">Vaccine Product *</label>
-                <select
+                <BaseSelect
                   id="dose-vaccine"
+                  label="Vaccine Product *"
                   value={recordForm.inventoryItemId}
-                  onChange={(event) => {
-                    const nextItemId = event.target.value;
+                  searchable
+                  searchPlaceholder="Search vaccine product..."
+                  placeholder={inventoryOptionsLoading ? 'Loading vaccine products...' : 'Select vaccine product'}
+                  onValueChange={(nextItemId) => {
                     const nextProduct = eligibleVaccineProducts.find((item) => String(item.id) === nextItemId);
                     const nextBatches = (nextProduct?.batches || []).filter(isUsableVaccineBatch);
                     setRecordForm((current) => ({
@@ -1126,34 +1122,31 @@ export function PEPSchedule() {
                   disabled={savingDose || inventoryOptionsLoading || eligibleVaccineProducts.length === 0}
                   required
                   aria-invalid={doseSubmitAttempted && !recordForm.inventoryItemId ? true : undefined}
-                  className="h-10 w-full rounded-lg border border-input bg-input-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  <option value="">{inventoryOptionsLoading ? 'Loading vaccine products...' : 'Select vaccine product'}</option>
-                  {eligibleVaccineProducts.map((item) => (
-                    <option key={item.id} value={item.id}>{item.item_name || 'Unnamed vaccine'}</option>
-                  ))}
-                </select>
-                {doseSubmitAttempted && inventoryOptionsLoaded && !recordForm.inventoryItemId && eligibleVaccineProducts.length > 0 && <p className="mt-1 text-xs font-medium text-destructive">Vaccine product is required.</p>}
+                  error={doseSubmitAttempted && inventoryOptionsLoaded && !recordForm.inventoryItemId && eligibleVaccineProducts.length > 0 ? 'Vaccine product is required.' : undefined}
+                  options={eligibleVaccineProducts.map((item) => ({
+                    value: String(item.id),
+                    label: item.item_name || 'Unnamed vaccine',
+                  }))}
+                />
               </div>
               <div>
-                <label htmlFor="dose-batch" className="mb-1.5 block text-sm font-semibold text-foreground">Vaccine Lot / Batch *</label>
-                <select
+                <BaseSelect
                   id="dose-batch"
+                  label="Vaccine Lot / Batch *"
                   value={recordForm.inventoryBatchId}
-                  onChange={(event) => setRecordForm((current) => ({ ...current, inventoryBatchId: event.target.value }))}
+                  searchable
+                  searchPlaceholder="Search lot or batch..."
+                  placeholder={!selectedVaccineProduct ? 'Select vaccine product first' : 'Select lot / batch'}
+                  onValueChange={(value) => setRecordForm((current) => ({ ...current, inventoryBatchId: value }))}
                   disabled={savingDose || inventoryOptionsLoading || !selectedVaccineProduct || availableVaccineBatches.length === 0}
                   required
                   aria-invalid={doseSubmitAttempted && !recordForm.inventoryBatchId ? true : undefined}
-                  className="h-10 w-full rounded-lg border border-input bg-input-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  <option value="">{!selectedVaccineProduct ? 'Select vaccine product first' : 'Select lot / batch'}</option>
-                  {availableVaccineBatches.map((batch) => (
-                    <option key={batch.id} value={batch.id}>
-                      {getBatchLotNumber(batch)} — Exp {formatDate(batch.expiry_date)} — {batch.quantity_remaining} available
-                    </option>
-                  ))}
-                </select>
-                {doseSubmitAttempted && inventoryOptionsLoaded && selectedVaccineProduct && !recordForm.inventoryBatchId && <p className="mt-1 text-xs font-medium text-destructive">Vaccine lot/batch is required.</p>}
+                  error={doseSubmitAttempted && inventoryOptionsLoaded && selectedVaccineProduct && !recordForm.inventoryBatchId ? 'Vaccine lot/batch is required.' : undefined}
+                  options={availableVaccineBatches.map((batch) => ({
+                    value: String(batch.id),
+                    label: `${getBatchLotNumber(batch)} — Exp ${formatDate(batch.expiry_date)} — ${batch.quantity_remaining} available`,
+                  }))}
+                />
               </div>
               {inventoryOptionsError && (
                 <div className="flex items-center justify-between gap-3 rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2 sm:col-span-2" role="alert">
@@ -1264,16 +1257,14 @@ export function PEPSchedule() {
       {rescheduleDose && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 px-4">
           <div className="w-full max-w-lg rounded-2xl border border-border bg-card shadow-2xl">
-            <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
-              <div>
-                <h2 className="text-lg font-bold text-foreground">Reschedule Dose - Day {rescheduleDose.day}</h2>
-                <p className="mt-1 text-sm text-muted-foreground">Only this dose will be moved. Future dose dates will remain unchanged.</p>
-              </div>
+            <div className="flex items-center justify-between gap-4 border-b border-border px-6 py-4">
+              <h2 className="text-lg font-bold text-foreground">Reschedule Dose - Day {rescheduleDose.day}</h2>
               <button type="button" onClick={() => setRescheduleDose(null)} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted" aria-label="Close reschedule dose modal">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleRescheduleDose} className="space-y-4 p-6">
+              <p className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">Only this dose will be moved. Future dose dates will remain unchanged.</p>
               <Input label="Dose" value={'Day ' + rescheduleDose.day} disabled />
               <Input label="Original Scheduled Date" value={formatDate(rescheduleDose.date)} disabled />
               <Input label="New Scheduled Date" type="date" min={todayKey()} value={rescheduleForm.scheduledDate} onChange={(event) => setRescheduleForm((current) => ({ ...current, scheduledDate: event.target.value }))} required />

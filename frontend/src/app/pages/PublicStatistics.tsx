@@ -6,7 +6,6 @@ import {
   ArrowLeft,
   BarChart3,
   CalendarDays,
-  CheckCircle2,
   HeartPulse,
   LogIn,
   Map,
@@ -282,9 +281,6 @@ export function PublicStatistics() {
                 <ShieldCheck className="h-3.5 w-3.5" /> Public view — privacy-safe statistics
               </div>
               <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Statistics & Trends</h1>
-              <p className="mt-3 max-w-2xl text-sm font-medium leading-relaxed text-teal-50/90 sm:text-base">
-                Aggregated animal bite incident statistics, monthly epidemiological trends, and vaccination completion insights for Digos City in {stats.year}.
-              </p>
             </div>
           </div>
         </section>
@@ -296,10 +292,6 @@ export function PublicStatistics() {
                 <div>
                   <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Total Cases ({stats.year})</p>
                   <p className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">{stats.totalCases.toLocaleString()}</p>
-                  <div className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-teal-700">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    <span>Live database records</span>
-                  </div>
                 </div>
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
                   <CalendarDays className="h-6 w-6" strokeWidth={1.75} />
@@ -328,10 +320,6 @@ export function PublicStatistics() {
                 <div>
                   <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Average Cases / Month</p>
                   <p className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">{stats.averageCasesPerMonth.toFixed(1)}</p>
-                  <div className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-sky-700">
-                    <TrendingUp className="h-3.5 w-3.5" />
-                    <span>Based on current year data</span>
-                  </div>
                 </div>
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
                   <TrendingUp className="h-6 w-6" />
@@ -343,10 +331,7 @@ export function PublicStatistics() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
             <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm shadow-teal-950/5">
               <div className="mb-6 flex items-center justify-between border-b border-slate-100 pb-4">
-                <div>
-                  <h2 className="text-base font-extrabold text-slate-900">Monthly Incident Trend</h2>
-                  <p className="text-xs font-medium text-slate-500">Recorded cases per month across {stats.year}</p>
-                </div>
+                <h2 className="text-base font-extrabold text-slate-900">Monthly Incident Trend</h2>
                 <div className="rounded-xl bg-teal-50 p-2 text-teal-700">
                   <TrendingUp className="h-5 w-5" />
                 </div>
@@ -381,10 +366,7 @@ export function PublicStatistics() {
 
             <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm shadow-teal-950/5">
               <div className="mb-6 flex items-center justify-between border-b border-slate-100 pb-4">
-                <div>
-                  <h2 className="text-base font-extrabold text-slate-900">Animal Type Distribution</h2>
-                  <p className="text-xs font-medium text-slate-500">Breakdown of reported animal types</p>
-                </div>
+                <h2 className="text-base font-extrabold text-slate-900">Animal Type Distribution</h2>
                 <div className="rounded-xl bg-teal-50 p-2 text-teal-700">
                   <PawPrint className="h-5 w-5" />
                 </div>
@@ -431,10 +413,7 @@ export function PublicStatistics() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm shadow-teal-950/5">
               <div className="mb-6 flex items-center justify-between border-b border-slate-100 pb-4">
-                <div>
-                  <h2 className="text-base font-extrabold text-slate-900">Top 5 Barangays by Incidents</h2>
-                  <p className="text-xs font-medium text-slate-500">Barangays with the highest case counts</p>
-                </div>
+                <h2 className="text-base font-extrabold text-slate-900">Top 5 Barangays by Incidents</h2>
                 <div className="rounded-xl bg-teal-50 p-2 text-teal-700">
                   <MapPin className="h-5 w-5" />
                 </div>
@@ -467,10 +446,7 @@ export function PublicStatistics() {
 
             <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm shadow-teal-950/5">
               <div className="mb-6 flex items-center justify-between border-b border-slate-100 pb-4">
-                <div>
-                  <h2 className="text-base font-extrabold text-slate-900">Cases by Age Group</h2>
-                  <p className="text-xs font-medium text-slate-500">Victim age demographic distribution</p>
-                </div>
+                <h2 className="text-base font-extrabold text-slate-900">Cases by Age Group</h2>
                 <div className="rounded-xl bg-teal-50 p-2 text-teal-700">
                   <Users className="h-5 w-5" />
                 </div>
@@ -508,11 +484,9 @@ export function PublicStatistics() {
                   <span className="text-xs font-extrabold uppercase tracking-wider">Peak Month</span>
                 </div>
                 <p className="mt-2 text-base font-extrabold text-slate-900">{hasIncidentData ? peakMonth.month : 'N/A'}</p>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  {hasIncidentData
-                    ? `Highest recorded incidents with ${peakMonth.cases} case(s).`
-                    : 'No incident data has been recorded for this year yet.'}
-                </p>
+                {hasIncidentData && (
+                  <p className="mt-1 text-xs font-medium text-slate-600">{peakMonth.cases} cases</p>
+                )}
               </div>
 
               <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
@@ -523,11 +497,6 @@ export function PublicStatistics() {
                 <p className="mt-2 text-base font-extrabold text-slate-900">
                   {stats.topAnimalType !== 'N/A' ? stats.topAnimalType : 'None'}
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  {stats.topAnimalType !== 'N/A'
-                    ? `${stats.topAnimalType} is the most reported animal type in current records.`
-                    : 'No animal type distribution is available yet.'}
-                </p>
               </div>
 
               <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
@@ -536,11 +505,9 @@ export function PublicStatistics() {
                   <span className="text-xs font-extrabold uppercase tracking-wider">Most Affected Age</span>
                 </div>
                 <p className="mt-2 text-base font-extrabold text-slate-900">{hasIncidentData ? topAgeGroup.group : 'N/A'}</p>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  {hasIncidentData
-                    ? `${topAgeGroup.group} has the highest count with ${topAgeGroup.cases} case(s).`
-                    : 'No age group trend is available yet.'}
-                </p>
+                {hasIncidentData && (
+                  <p className="mt-1 text-xs font-medium text-slate-600">{topAgeGroup.cases} cases</p>
+                )}
               </div>
 
               <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
@@ -550,11 +517,6 @@ export function PublicStatistics() {
                 </div>
                 <p className="mt-2 text-base font-extrabold text-slate-900">
                   {stats.highRiskBarangays > 0 ? `${stats.highRiskBarangays} Barangay(s)` : '0 Barangays'}
-                </p>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  {stats.highRiskBarangays > 0
-                    ? `${stats.highRiskBarangays} barangay(s) reached the high-risk threshold this year.`
-                    : 'No barangay has reached the high-risk threshold this year.'}
                 </p>
               </div>
             </div>

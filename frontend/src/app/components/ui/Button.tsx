@@ -1,7 +1,7 @@
 import { ButtonHTMLAttributes, forwardRef } from 'react';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'danger';
+  variant?: 'primary' | 'secondary' | 'outline' | 'danger' | 'ghost';
   size?: 'sm' | 'md' | 'lg';
 }
 
@@ -11,7 +11,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       primary: 'bg-primary text-primary-foreground shadow-xs hover:bg-primary-dark hover:shadow-sm',
       secondary: 'bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/90',
       outline: 'border border-border bg-card text-foreground shadow-xs hover:border-primary/35 hover:bg-primary-bg hover:text-primary-dark',
-      danger: 'bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90'
+      danger: 'bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90',
+      ghost: 'bg-transparent text-muted-foreground shadow-none hover:bg-muted/70 hover:text-foreground'
     };
 
     const sizeStyles = {

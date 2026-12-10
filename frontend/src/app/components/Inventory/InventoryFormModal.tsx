@@ -184,16 +184,9 @@ export function InventoryFormModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-2xl">
         <div className="px-6 py-4 border-b border-border flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-extrabold text-foreground">
-              {item ? 'Edit Inventory Product' : 'Add Inventory Product'}
-            </h2>
-            <p className="mt-0.5 text-sm font-medium text-muted-foreground">
-              {item
-                ? 'Update the master product details and reorder level.'
-                : 'Step 1: Select the clinic product. Step 2: Record a Lot/Batch (lot number, expiry date, and quantity) for dose administration.'}
-            </p>
-          </div>
+          <h2 className="text-lg font-extrabold text-foreground">
+            {item ? 'Edit Inventory Product' : 'Add Inventory Product'}
+          </h2>
           <button
             type="button"
             onClick={() => onClose(false)}
@@ -297,14 +290,9 @@ export function InventoryFormModal({
             {!item && (
               requiresInitialBatch ? (
                 <div className="space-y-3 rounded-2xl border border-primary/25 bg-primary-bg/40 p-4">
-                  <div>
-                    <h3 className="text-xs font-extrabold uppercase tracking-wide text-primary">
-                      Initial Lot / Batch Details (Required for initial stock)
-                    </h3>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      Links the {initialStockQty} {formData.unit.toLowerCase()} opening stock to a specific lot number and expiry date so it can be selected in PEP Record Dose.
-                    </p>
-                  </div>
+                  <h3 className="text-xs font-extrabold uppercase tracking-wide text-primary">
+                    Initial Lot / Batch Details (Required for initial stock)
+                  </h3>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     <Input
                       label="Batch / Lot Number *"

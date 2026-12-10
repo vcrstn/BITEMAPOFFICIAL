@@ -17,6 +17,7 @@ import { toast } from 'sonner';
 import { Header } from '../components/Layout/Header';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
+import { BaseSelect } from '../components/ui/BaseSelect';
 import { StatCard } from '../components/ui/StatCard';
 import { getErrorMessage, inventoryAPI } from '../../lib/services/api';
 import { canPerformAction, getStoredUser } from '../../lib/auth/roleAccess';
@@ -364,12 +365,7 @@ export function Inventory() {
 
         <div className="mb-6 overflow-hidden rounded-3xl border border-border/80 bg-card shadow-sm shadow-slate-900/5">
           <div className="flex flex-col gap-4 border-b border-border px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <h2 className="text-base font-extrabold text-foreground">Current Stock</h2>
-              <p className="mt-0.5 text-sm font-medium text-muted-foreground">
-                <span className="font-semibold text-foreground">Product</span> = catalog item. <span className="font-semibold text-foreground">Lot / Batch</span> = dated vials with lot number, expiry date, and quantity (required for PEP Record Dose).
-              </p>
-            </div>
+            <h2 className="text-base font-extrabold text-foreground">Current Stock</h2>
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -384,35 +380,42 @@ export function Inventory() {
                   className="h-10 w-full rounded-full border border-input bg-input-background pl-9 pr-3 text-sm shadow-sm focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 sm:w-56"
                 />
               </div>
-              <select
+              <BaseSelect
+                aria-label="Filter inventory by item type"
                 value={typeFilter}
-                onChange={(event) => {
-                  setTypeFilter(event.target.value);
+                onValueChange={(value) => {
+                  setTypeFilter(value);
                   setCurrentPage(1);
                 }}
-                className="h-10 rounded-full border border-input bg-input-background px-3 text-sm shadow-sm focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20"
-              >
-                <option value="All">All Types</option>
-                {itemTypes.map((type) => <option key={type} value={type || ''}>{type}</option>)}
-              </select>
-              <select
+                options={[
+                  { value: 'All', label: 'All Types' },
+                  ...itemTypes.map((type) => ({
+                    value: type || '',
+                    label: type || 'Unknown',
+                  })),
+                ]}
+                className="min-w-[160px]"
+              />
+              <BaseSelect
+                aria-label="Filter inventory by status"
                 value={statusFilter}
-                onChange={(event) => {
-                  setStatusFilter(event.target.value);
+                onValueChange={(value) => {
+                  setStatusFilter(value);
                   setCurrentPage(1);
                 }}
-                className="h-10 rounded-full border border-input bg-input-background px-3 text-sm shadow-sm focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20"
-              >
-                <option value="All">All Status</option>
-                <option value="Low / Expiring / Unbatched">Low / Expiring / Unbatched</option>
-                <option value="Critical Items">Critical Items</option>
-                <option value="OK">OK</option>
-                <option value="No Lot/Batch">No Lot/Batch</option>
-                <option value="Low Stock">Low Stock</option>
-                <option value="Critical">Critical</option>
-                <option value="Expiring Soon">Expiring Soon</option>
-                <option value="Expired">Expired</option>
-              </select>
+                options={[
+                  { value: 'All', label: 'All Status' },
+                  { value: 'Low / Expiring / Unbatched', label: 'Low / Expiring / Unbatched' },
+                  { value: 'Critical Items', label: 'Critical Items' },
+                  { value: 'OK', label: 'OK' },
+                  { value: 'No Lot/Batch', label: 'No Lot/Batch' },
+                  { value: 'Low Stock', label: 'Low Stock' },
+                  { value: 'Critical', label: 'Critical' },
+                  { value: 'Expiring Soon', label: 'Expiring Soon' },
+                  { value: 'Expired', label: 'Expired' },
+                ]}
+                className="min-w-[180px]"
+              />
               {canCreateInventory && (
                 <Button variant="primary" size="md" onClick={handleCreate}>
                   <Plus className="h-4 w-4" />

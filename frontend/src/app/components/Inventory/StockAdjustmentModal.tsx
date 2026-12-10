@@ -136,9 +136,9 @@ export function StockAdjustmentModal({ item, onClose }: StockAdjustmentModalProp
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div>
             <h2 className="text-lg font-extrabold text-foreground">Adjust Stock</h2>
-            <p className="text-sm font-medium text-muted-foreground">
-              Record stock deductions, wastage, or count corrections for {item.item_name}.
-            </p>
+            {item.item_name && (
+              <p className="text-sm font-medium text-muted-foreground">{item.item_name}</p>
+            )}
           </div>
           <button
             type="button"
@@ -183,48 +183,31 @@ export function StockAdjustmentModal({ item, onClose }: StockAdjustmentModalProp
             />
 
             {hasBatches && (
-              <div>
-                <Select
-                  label="Batch / Lot Affected *"
-                  options={batchOptions}
-                  value={formData.inventory_batch_id}
-                  onChange={(e) => setFormData({ ...formData, inventory_batch_id: e.target.value })}
-                />
-                <p className="mt-1 text-xs font-medium text-muted-foreground">
-                  {isAdjustment
-                    ? 'Select the lot whose physical count is being corrected. Product stock will automatically sync with the sum of all lots.'
-                    : 'Select the lot where stock was used, dispensed, damaged, or expired.'}
-                </p>
-              </div>
+              <Select
+                label="Batch / Lot Affected *"
+                options={batchOptions}
+                value={formData.inventory_batch_id}
+                onChange={(e) => setFormData({ ...formData, inventory_batch_id: e.target.value })}
+              />
             )}
 
             <div className="grid gap-3 md:grid-cols-2">
-              <div>
-                <Input
-                  label={isAdjustment ? (hasBatches ? 'Corrected Lot Remaining *' : 'Exact Stock Count *') : 'Quantity to Deduct *'}
-                  type="number"
-                  placeholder={isAdjustment ? 'Enter exact remaining count' : 'Enter quantity'}
-                  value={formData.quantity}
-                  onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
-                  required
-                  min={isAdjustment ? '0' : '1'}
-                  error={
-                    wouldGoNegative
-                      ? 'Quantity cannot result in negative stock.'
-                      : wouldExceedBatch
-                        ? `Quantity exceeds selected batch remaining stock (${selectedBatchRemaining} ${item.unit}).`
-                        : undefined
-                  }
-                />
-                {!wouldGoNegative && !wouldExceedBatch && (
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {isRemovingStock && 'This will subtract from the selected lot and product stock.'}
-                    {isAdjustment && (hasBatches
-                      ? 'Sets the exact remaining count for the selected lot.'
-                      : 'Replaces the current product stock count.')}
-                  </p>
-                )}
-              </div>
+              <Input
+                label={isAdjustment ? (hasBatches ? 'Corrected Lot Remaining *' : 'Exact Stock Count *') : 'Quantity to Deduct *'}
+                type="number"
+                placeholder={isAdjustment ? 'Enter exact remaining count' : 'Enter quantity'}
+                value={formData.quantity}
+                onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
+                required
+                min={isAdjustment ? '0' : '1'}
+                error={
+                  wouldGoNegative
+                    ? 'Quantity cannot result in negative stock.'
+                    : wouldExceedBatch
+                      ? `Quantity exceeds selected batch remaining stock (${selectedBatchRemaining} ${item.unit}).`
+                      : undefined
+                }
+              />
 
               <Input
                 label="Transaction Date *"

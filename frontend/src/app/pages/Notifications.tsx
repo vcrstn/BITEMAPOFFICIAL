@@ -20,6 +20,7 @@ import {
 import { ICON_STROKE_WIDTH } from '../components/ui/AppIcon';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
+import { BaseSelect } from '../components/ui/BaseSelect';
 import { toast } from 'sonner';
 import { auditLogsAPI, getErrorMessage, notificationsAPI, pepScheduleAPI } from '../../lib/services/api';
 import { canPerformAction, getStoredUser, isSystemAdminRole } from '../../lib/auth/roleAccess';
@@ -551,27 +552,36 @@ function SystemNotificationsView({
                 className="h-10 w-full rounded-xl border border-input bg-input-background pl-10 pr-3 text-sm text-foreground outline-none transition focus:border-primary/60 focus:ring-2 focus:ring-ring/20"
               />
             </div>
-            <select
+            <BaseSelect
+              aria-label="Filter notifications by severity"
               value={systemFilters.severity}
-              onChange={(event) => setSystemFilters((filters) => ({ ...filters, severity: event.target.value as SystemFilters['severity'] }))}
-              className="h-10 rounded-xl border border-input bg-input-background px-3 text-sm font-medium text-foreground outline-none transition focus:border-primary/60 focus:ring-2 focus:ring-ring/20"
-            >
-              {SYSTEM_SEVERITIES.map((severity) => <option key={severity} value={severity}>{severity === 'All' ? 'All severities' : severity}</option>)}
-            </select>
-            <select
+              onValueChange={(value) => setSystemFilters((filters) => ({ ...filters, severity: value as SystemFilters['severity'] }))}
+              options={SYSTEM_SEVERITIES.map((severity) => ({
+                value: severity,
+                label: severity === 'All' ? 'All severities' : severity,
+              }))}
+              className="min-w-[155px]"
+            />
+            <BaseSelect
+              aria-label="Filter notifications by type"
               value={systemFilters.type}
-              onChange={(event) => setSystemFilters((filters) => ({ ...filters, type: event.target.value as SystemFilters['type'] }))}
-              className="h-10 rounded-xl border border-input bg-input-background px-3 text-sm font-medium text-foreground outline-none transition focus:border-primary/60 focus:ring-2 focus:ring-ring/20"
-            >
-              {SYSTEM_NOTIFICATION_TYPES.map((type) => <option key={type} value={type}>{type === 'All' ? 'All types' : type}</option>)}
-            </select>
-            <select
+              onValueChange={(value) => setSystemFilters((filters) => ({ ...filters, type: value as SystemFilters['type'] }))}
+              options={SYSTEM_NOTIFICATION_TYPES.map((type) => ({
+                value: type,
+                label: type === 'All' ? 'All types' : type,
+              }))}
+              className="min-w-[155px]"
+            />
+            <BaseSelect
+              aria-label="Filter notifications by status"
               value={systemFilters.status}
-              onChange={(event) => setSystemFilters((filters) => ({ ...filters, status: event.target.value as SystemFilters['status'] }))}
-              className="h-10 rounded-xl border border-input bg-input-background px-3 text-sm font-medium text-foreground outline-none transition focus:border-primary/60 focus:ring-2 focus:ring-ring/20"
-            >
-              {SYSTEM_STATUSES.map((status) => <option key={status} value={status}>{status === 'All' ? 'All statuses' : status}</option>)}
-            </select>
+              onValueChange={(value) => setSystemFilters((filters) => ({ ...filters, status: value as SystemFilters['status'] }))}
+              options={SYSTEM_STATUSES.map((status) => ({
+                value: status,
+                label: status === 'All' ? 'All statuses' : status,
+              }))}
+              className="min-w-[155px]"
+            />
             {systemSummary.unread > 0 && (
               <Button type="button" variant="outline" size="sm" className="h-10 whitespace-nowrap" onClick={handleMarkAllSystemRead}>
                 <Check className="mr-2 h-4 w-4" />
@@ -584,7 +594,6 @@ function SystemNotificationsView({
         <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm shadow-slate-900/5">
           <div className="border-b border-border px-5 py-4">
             <h2 className="text-base font-bold text-foreground">Platform Alert Log</h2>
-            <p className="mt-0.5 text-sm text-muted-foreground">Technical alerts, security notices, access-control events, and platform warnings.</p>
           </div>
 
           {loading ? (
@@ -598,7 +607,6 @@ function SystemNotificationsView({
                   <Bell className="h-6 w-6" />
                 </div>
                 <h3 className="mt-4 text-base font-bold text-slate-950">No system notifications</h3>
-                <p className="mt-1 text-sm leading-6 text-slate-500">Technical alerts, security notices, and platform warnings will appear here.</p>
               </div>
             </div>
           ) : filteredSystemNotifications.length === 0 ? (
@@ -1085,7 +1093,7 @@ export function Notifications() {
     { label: 'Patients Due Today', value: dueTodayCount, icon: CalendarDays, tone: 'border-blue-100 bg-blue-50 text-blue-700' },
     { label: 'Overdue Patients', value: overduePatientCount, icon: AlertTriangle, tone: 'border-red-100 bg-red-50 text-red-700' },
     smsService.enabled
-      ? { label: 'Successfully Sent SMS', value: filterCounts.sent, description: 'SMS reminders accepted for dispatch through ' + (smsService.provider || 'the configured provider') + '.', icon: CheckCircle2, tone: 'border-emerald-100 bg-emerald-50 text-emerald-700' }
+      ? { label: 'Successfully Sent SMS', value: filterCounts.sent, icon: CheckCircle2, tone: 'border-emerald-100 bg-emerald-50 text-emerald-700' }
       : {
           label: 'SMS Service Status',
           value: 'Simulation Mode',
@@ -1104,7 +1112,6 @@ export function Notifications() {
         <section aria-labelledby="notifications-dashboard-heading">
           <div className="mb-3">
             <h2 id="notifications-dashboard-heading" className="text-lg font-extrabold text-foreground">Notifications Dashboard</h2>
-            <p className="mt-1 text-sm text-muted-foreground">A quick view of reminder delivery and PEP appointments needing attention.</p>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {dashboardCards.map((card) => {
@@ -1144,7 +1151,6 @@ export function Notifications() {
                         </span>
                       )}
                     </div>
-                    <p className="mt-0.5 text-sm font-medium text-muted-foreground">SMS delivery records linked to patient vaccination schedules.</p>
                   </div>
                 </div>
                 <div className="flex max-w-full overflow-x-auto rounded-xl border border-border bg-muted/60 p-1 text-sm">
@@ -1270,7 +1276,6 @@ export function Notifications() {
                   </div>
                   <div className="min-w-0">
                     <h2 id="upcoming-reminders-heading" className="text-base font-extrabold text-foreground">Upcoming Reminders</h2>
-                    <p className="mt-0.5 text-sm font-medium text-muted-foreground">Overdue, due today, and upcoming doses within seven days.</p>
                   </div>
                 </div>
                 {canSendNotifications && (
@@ -1390,11 +1395,8 @@ export function Notifications() {
       {confirmationGroup && canSendNotifications && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4" role="dialog" aria-modal="true" aria-labelledby="follow-up-reminder-title">
           <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-5 shadow-2xl">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h2 id="follow-up-reminder-title" className="text-lg font-extrabold text-foreground">{smsService.enabled ? 'Send Follow-up Reminder?' : 'Queue Follow-up Reminder?'}</h2>
-                <p className="mt-1 text-sm text-muted-foreground">Review the patient and reminder details before continuing.</p>
-              </div>
+            <div className="flex items-center justify-between gap-4">
+              <h2 id="follow-up-reminder-title" className="text-lg font-extrabold text-foreground">{smsService.enabled ? 'Send Follow-up Reminder?' : 'Queue Follow-up Reminder?'}</h2>
               <button type="button" aria-label="Close follow-up reminder" onClick={() => setConfirmationGroup(null)} className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"><X className="h-4 w-4" /></button>
             </div>
 
@@ -1455,11 +1457,8 @@ export function Notifications() {
       {bulkModalOpen && canSendNotifications && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4" role="dialog" aria-modal="true" aria-labelledby="bulk-reminder-title">
           <div className="w-full max-w-md rounded-2xl border border-border bg-card p-5 shadow-2xl">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h2 id="bulk-reminder-title" className="text-lg font-extrabold text-foreground">{smsService.enabled ? 'Send Bulk Reminder' : 'Queue Bulk Reminders'}</h2>
-                <p className="mt-1 text-sm text-muted-foreground">Review the scope and eligibility summary before confirming.</p>
-              </div>
+            <div className="flex items-center justify-between gap-4">
+              <h2 id="bulk-reminder-title" className="text-lg font-extrabold text-foreground">{smsService.enabled ? 'Send Bulk Reminder' : 'Queue Bulk Reminders'}</h2>
               <button type="button" aria-label="Close bulk reminder" onClick={() => setBulkModalOpen(false)} className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"><X className="h-4 w-4" /></button>
             </div>
 
@@ -1491,7 +1490,6 @@ export function Notifications() {
               <p><span className="font-semibold text-foreground">Skipped — consent unavailable:</span> {bulkDeclinedConsentCount}</p>
               <p><span className="font-semibold text-foreground">Skipped — already queued:</span> {bulkAlreadyQueuedCount}</p>
             </div>
-            <p className="mt-3 text-xs text-muted-foreground">Skipped patients are summarized by reason; no patient details are exposed here.</p>
             <div className="mt-5 flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setBulkModalOpen(false)} disabled={bulkSending}>Cancel</Button>
               <Button type="button" onClick={handleBulkReminder} disabled={bulkSending || bulkTargetCount === 0}>{bulkSending ? 'Processing...' : smsService.enabled ? 'Confirm and Send SMS' : 'Confirm Queue'}</Button>

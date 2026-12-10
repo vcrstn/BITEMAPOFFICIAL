@@ -180,9 +180,11 @@ export function PatientDetail() {
                       {latestIncident?.status || 'Registry Record'}
                     </Badge>
                   </div>
-                  <p className="mt-1 text-sm font-medium text-muted-foreground">
-                    {summary || 'Patient registry profile and related clinical activity.'}
-                  </p>
+                  {summary && (
+                    <p className="mt-1 text-sm font-medium text-muted-foreground">
+                      {summary}
+                    </p>
+                  )}
                 </div>
                 {canUpdatePatient && (
                   <Button type="button" size="sm" className="shrink-0" onClick={() => navigate('/patients/' + patient.id + '/edit')}>

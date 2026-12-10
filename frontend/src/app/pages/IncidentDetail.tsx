@@ -237,9 +237,11 @@ export function IncidentDetail() {
                     <Badge variant={categoryVariant(incident.who_category)}>{incident.who_category || 'No WHO Category'}</Badge>
                     <Badge variant={incident.status === 'Completed' ? 'success' : 'info'}>{incident.status || 'Active'}</Badge>
                   </div>
-                  <p className="mt-1 text-sm font-medium text-muted-foreground">
-                    {oneLineSummary || 'Incident #' + incident.id + ' clinical and location details.'}
-                  </p>
+                  {oneLineSummary && (
+                    <p className="mt-1 text-sm font-medium text-muted-foreground">
+                      {oneLineSummary}
+                    </p>
+                  )}
               </div>
                 {canUpdateIncident && (
                   <Button type="button" size="sm" className="shrink-0" onClick={() => navigate('/incidents/' + incident.id + '/edit')}>

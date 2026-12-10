@@ -27,6 +27,7 @@ import { DIGOS_FIT_BOUNDS, DIGOS_MAX_BOUNDS } from '../../lib/maplibre/basemap';
 import { loadDigosBoundaries, validLatitude, validLongitude, type BarangayBoundaries } from '../../lib/maplibre/geo';
 import { useMapLibre } from '../../lib/maplibre/useMapLibre';
 import { addPublicLayers, registerPublicInteractions, updatePublicData } from '../components/Gis/publicLayers';
+import { BaseSelect, type BaseSelectOption } from '../components/ui/BaseSelect';
 
 type RiskLevel = 'LOW' | 'MODERATE' | 'HIGH' | 'SUPPRESSED' | 'NO DATA';
 
@@ -338,17 +339,20 @@ function LoadingCard() {
   return <div className="animate-pulse rounded-2xl border border-slate-200 bg-white p-4"><div className="mb-4 h-9 w-9 rounded-xl bg-slate-200" /><div className="mb-2 h-6 w-24 rounded bg-slate-200" /><div className="h-3 w-36 max-w-full rounded bg-slate-100" /></div>;
 }
 
-function FilterSelect({ label, value, onChange, children }: { label: string; value: string; onChange: (value: string) => void; children: React.ReactNode }) {
+function FilterSelect({ label, value, onChange, options, searchable = false, searchPlaceholder }: { label: string; value: string; onChange: (value: string) => void; options: BaseSelectOption[]; searchable?: boolean; searchPlaceholder?: string }) {
   return (
-    <label className="block min-w-0">
+    <div className="block min-w-0">
       <span className="mb-1.5 block text-xs font-extrabold uppercase tracking-wide text-slate-500">{label}</span>
-      <span className="relative block">
-        <select value={value} onChange={(event) => onChange(event.target.value)} className="h-11 w-full appearance-none rounded-xl border border-slate-200 bg-white pl-3 pr-9 text-sm font-bold text-slate-700 outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-500/15">
-          {children}
-        </select>
-        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-      </span>
-    </label>
+      <BaseSelect
+        aria-label={label}
+        value={value}
+        onValueChange={onChange}
+        options={options}
+        searchable={searchable}
+        searchPlaceholder={searchPlaceholder}
+        triggerClassName="h-11 font-bold text-slate-700"
+      />
+    </div>
   );
 }
 
@@ -512,18 +516,53 @@ export function PublicHeatmap() {
         <section className="relative isolate overflow-hidden">
           <AnimatedGISBackground tintClassName="bg-gradient-to-r from-teal-950/72 via-teal-900/52 to-teal-800/32" />
           <div className="relative z-10 mx-auto max-w-7xl px-4 py-10 text-white sm:px-6 sm:py-12 lg:px-8">
-            <div className="max-w-3xl"><div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/25 bg-teal-950/20 px-3 py-1.5 text-xs font-bold text-teal-50"><ShieldCheck className="h-3.5 w-3.5" /> Public view — privacy-safe aggregation</div><h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Animal Bite Incident Heatmap</h1><p className="mt-3 max-w-2xl text-sm font-medium leading-relaxed text-teal-50/90 sm:text-base">Explore aggregated barangay-level animal bite incident patterns for the selected reporting period.</p></div>
+            <div className="max-w-3xl"><div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/25 bg-teal-950/20 px-3 py-1.5 text-xs font-bold text-teal-50"><ShieldCheck className="h-3.5 w-3.5" /> Public view — privacy-safe aggregation</div><h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Animal Bite Incident Heatmap</h1></div>
           </div>
         </section>
 
         <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
           <section aria-label="Public map filters" className="mb-5 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm shadow-teal-950/5">
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[0.8fr_1fr_1fr_1fr_1fr_auto] lg:items-end">
-              <FilterSelect label="Reporting year" value={filters.year} onChange={(value) => updateFilter('year', value)}>{[0,1,2,3,4,5].map((offset) => <option key={currentYear-offset} value={currentYear-offset}>{currentYear-offset}</option>)}</FilterSelect>
-              <FilterSelect label="From month" value={filters.monthStart} onChange={(value) => updateFilter('monthStart', value)}>{startMonthOptions.map((month, index) => <option key={month} value={index+1}>{month}</option>)}</FilterSelect>
-              <FilterSelect label="To month" value={filters.monthEnd} onChange={(value) => updateFilter('monthEnd', value)}>{endMonthOptions.map((month, index) => { const value = Number(filters.monthStart)+2+index; return <option key={month} value={value}>{month}</option>; })}</FilterSelect>
-              <FilterSelect label="Risk level" value={filters.riskLevel} onChange={(value) => updateFilter('riskLevel', value)}><option value="All">All classifications</option><option value="LOW">Low</option><option value="MODERATE">Moderate</option><option value="HIGH">High</option></FilterSelect>
-              <FilterSelect label="Animal type" value={filters.animalType} onChange={(value) => updateFilter('animalType', value)}><option value="All">All animals</option><option value="Dog">Dog</option><option value="Cat">Cat</option><option value="Other">Other</option></FilterSelect>
+              <FilterSelect
+                label="Reporting year"
+                value={filters.year}
+                onChange={(value) => updateFilter('year', value)}
+                options={[0, 1, 2, 3, 4, 5].map((offset) => ({ value: String(currentYear - offset), label: String(currentYear - offset) }))}
+              />
+              <FilterSelect
+                label="From month"
+                value={filters.monthStart}
+                onChange={(value) => updateFilter('monthStart', value)}
+                options={startMonthOptions.map((month, index) => ({ value: String(index + 1), label: month }))}
+              />
+              <FilterSelect
+                label="To month"
+                value={filters.monthEnd}
+                onChange={(value) => updateFilter('monthEnd', value)}
+                options={endMonthOptions.map((month, index) => ({ value: String(Number(filters.monthStart) + 2 + index), label: month }))}
+              />
+              <FilterSelect
+                label="Risk level"
+                value={filters.riskLevel}
+                onChange={(value) => updateFilter('riskLevel', value)}
+                options={[
+                  { value: 'All', label: 'All classifications' },
+                  { value: 'LOW', label: 'Low' },
+                  { value: 'MODERATE', label: 'Moderate' },
+                  { value: 'HIGH', label: 'High' },
+                ]}
+              />
+              <FilterSelect
+                label="Animal type"
+                value={filters.animalType}
+                onChange={(value) => updateFilter('animalType', value)}
+                options={[
+                  { value: 'All', label: 'All animals' },
+                  { value: 'Dog', label: 'Dog' },
+                  { value: 'Cat', label: 'Cat' },
+                  { value: 'Other', label: 'Other' },
+                ]}
+              />
               <button type="button" onClick={() => setFilters(initialFilters)} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm font-extrabold text-slate-700 hover:bg-slate-100"><RotateCcw className="h-4 w-4" /> Reset</button>
             </div>
             <p className="mt-3 flex items-center gap-2 text-xs font-medium text-slate-500"><CalendarDays className="h-4 w-4 text-teal-600" /> Public reporting ranges are limited to broad periods of at least three months.</p>
@@ -542,10 +581,7 @@ export function PublicHeatmap() {
           <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(280px,1fr)]">
             <section className="flex min-w-0 flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-lg shadow-teal-950/5" aria-labelledby="map-title">
               <div className="flex shrink-0 flex-col gap-2 border-b border-slate-100 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <h2 id="map-title" className="font-extrabold text-slate-900">Digos City Barangay Map</h2>
-                  <p className="mt-0.5 text-xs text-slate-500">Barangay areas are shaded by aggregated totals, never individual incidents.</p>
-                </div>
+                <h2 id="map-title" className="font-extrabold text-slate-900">Digos City Barangay Map</h2>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
@@ -595,24 +631,24 @@ export function PublicHeatmap() {
                 </div>
 
                 <div className="mt-3">
-                  <label className="block">
-                    <span className="sr-only">Quick search barangay</span>
-                    <div className="relative">
-                      <select
-                        value={selectedBarangay || ''}
-                        onChange={(e) => handleSelectBarangay(e.target.value)}
-                        className="h-10 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 pl-3 pr-8 text-xs font-bold text-slate-700 outline-none transition focus:border-teal-600 focus:bg-white"
-                      >
-                        <option value="">-- Jump to a barangay ({visibleData.length}) --</option>
-                        {visibleData.map((item) => (
-                          <option key={item.barangay_name} value={item.barangay_name}>
-                            {item.barangay_name} ({getRiskStyle(item.risk_level).label})
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-                    </div>
-                  </label>
+                  <div>
+                    <BaseSelect
+                      aria-label="Quick search barangay"
+                      value={selectedBarangay || ''}
+                      searchable
+                      searchPlaceholder="Search barangay..."
+                      placeholder={`-- Jump to a barangay (${visibleData.length}) --`}
+                      onValueChange={(value) => handleSelectBarangay(value)}
+                      options={[
+                        { value: '', label: `-- Jump to a barangay (${visibleData.length}) --` },
+                        ...visibleData.map((item) => ({
+                          value: item.barangay_name,
+                          label: `${item.barangay_name} (${getRiskStyle(item.risk_level).label})`,
+                        })),
+                      ]}
+                      triggerClassName="bg-slate-50 text-xs font-bold text-slate-700"
+                    />
+                  </div>
                 </div>
 
                 {selected ? (

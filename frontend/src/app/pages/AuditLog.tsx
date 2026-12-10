@@ -292,7 +292,6 @@ export function AuditLog() {
               <h2 className="text-base font-bold text-foreground">System Activity Log</h2>
               <Badge variant="neutral" size="sm">{totalEntries} result{totalEntries !== 1 ? 's' : ''}</Badge>
             </div>
-            <Badge variant="neutral" size="sm">Live database data</Badge>
           </div>
 
           <div className="max-h-[620px] overflow-auto">

@@ -6,6 +6,7 @@ import { Header } from '../Layout/Header';
 import { ICON_STROKE_WIDTH } from '../ui/AppIcon';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
+import { BaseSelect } from '../ui/BaseSelect';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import {
   barangaysAPI,
@@ -186,37 +187,40 @@ export function IncidentListPage() {
                   className="h-10 w-full pl-10 pr-4 bg-input-background border border-input rounded-xl text-sm text-foreground focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-ring/20 transition-all"
                 />
               </div>
-              <div className="flex min-w-[160px] items-center gap-2 rounded-xl border border-input bg-input-background px-3">
-                <Filter className="h-4 w-4" />
-                <select
-                  aria-label="Filter incidents by status"
-                  value={status}
-                  onChange={(event) => {
-                    setStatus(event.target.value);
-                    setCurrentPage(1);
-                  }}
-                  className="h-10 min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none"
-                >
-                  <option value="">All statuses</option>
-                  {['Active', 'Completed', 'Missed', 'Lost to Follow-up'].map((value) => (
-                    <option key={value} value={value}>{value}</option>
-                  ))}
-                </select>
-              </div>
-              <select
-                aria-label="Filter incidents by barangay"
-                value={barangayId}
-                onChange={(event) => {
-                  setBarangayId(event.target.value);
+              <BaseSelect
+                aria-label="Filter incidents by status"
+                value={status}
+                onValueChange={(value) => {
+                  setStatus(value);
                   setCurrentPage(1);
                 }}
-                className="h-10 min-w-[160px] rounded-xl border border-input bg-input-background px-3 text-sm text-foreground outline-none focus:border-primary/60 focus:ring-2 focus:ring-ring/20 transition-all"
-              >
-                <option value="">All barangays</option>
-                {barangays.map((barangay) => (
-                  <option key={barangay.id} value={barangay.id}>{barangay.name}</option>
-                ))}
-              </select>
+                options={[
+                  { value: '', label: 'All statuses' },
+                  ...['Active', 'Completed', 'Missed', 'Lost to Follow-up'].map((value) => ({
+                    value,
+                    label: value,
+                  })),
+                ]}
+                className="min-w-[175px]"
+              />
+              <BaseSelect
+                aria-label="Filter incidents by barangay"
+                value={barangayId}
+                searchable
+                searchPlaceholder="Search barangay..."
+                onValueChange={(value) => {
+                  setBarangayId(value);
+                  setCurrentPage(1);
+                }}
+                options={[
+                  { value: '', label: 'All barangays' },
+                  ...barangays.map((barangay) => ({
+                    value: String(barangay.id),
+                    label: barangay.name,
+                  })),
+                ]}
+                className="min-w-[195px]"
+              />
               {canCreateIncident && (
                 <Button variant="primary" size="md" onClick={handleCreate}>
                   <Plus className="w-4 h-4 mr-2" />
@@ -276,9 +280,6 @@ export function IncidentListPage() {
                             <ClipboardCheck className="h-6 w-6" />
                           </div>
                           <h3 className="text-sm font-bold text-foreground">No incident reports for review</h3>
-                          <p className="mt-1 text-sm text-muted-foreground">
-                            Incident reports created by Nurse/Vaccinator will appear here for clinical review, WHO category validation, and PEP recommendation.
-                          </p>
                           <div className="mt-4 flex justify-center gap-2">
                             <Button type="button" variant="outline" size="sm" onClick={() => setRefreshKey((key) => key + 1)}>
                               <RefreshCw className="w-4 h-4 mr-2" />
@@ -388,17 +389,20 @@ export function IncidentListPage() {
               Showing {pagination.from || 0}-{pagination.to || 0} of {pagination.total} incidents
             </p>
             <div className="flex flex-wrap items-center gap-2">
-              <select
+              <BaseSelect
+                size="sm"
                 aria-label="Incidents per page"
-                value={perPage}
-                onChange={(event) => {
-                  setPerPage(Number(event.target.value) as 10 | 20 | 25 | 50);
+                value={String(perPage)}
+                onValueChange={(value) => {
+                  setPerPage(Number(value) as 10 | 20 | 25 | 50);
                   setCurrentPage(1);
                 }}
-                className="h-9 rounded-lg border border-input bg-input-background px-2 text-sm text-foreground"
-              >
-                {[10, 20, 25, 50].map((size) => <option key={size} value={size}>{size} per page</option>)}
-              </select>
+                options={[10, 20, 25, 50].map((size) => ({
+                  value: String(size),
+                  label: `${size} per page`,
+                }))}
+                className="w-[136px]"
+              />
               <Button
                 type="button"
                 variant="outline"
@@ -456,13 +460,8 @@ export function IncidentListPage() {
       {reviewIncident && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 px-4">
           <div className="w-full max-w-3xl rounded-2xl border border-border bg-card shadow-2xl">
-            <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
-              <div>
-                <h2 className="text-lg font-bold text-foreground">Clinical Incident Review</h2>
-                <p className="text-sm text-muted-foreground mt-1">
-                  Doctor validation workspace for encoded incident details and PEP recommendation.
-                </p>
-              </div>
+            <div className="flex items-center justify-between gap-4 border-b border-border px-6 py-4">
+              <h2 className="text-lg font-bold text-foreground">Clinical Incident Review</h2>
               <button
                 type="button"
                 onClick={() => setReviewIncident(null)}

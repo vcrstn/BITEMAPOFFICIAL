@@ -60,7 +60,7 @@ function RequestedRoleDropdown({ value, onChange }: { value: string; onChange: (
             setOpen(true);
           }
         }}
-        className={'flex h-8 w-full items-center justify-between rounded-lg border px-3 py-1 text-left text-[13px] transition-colors focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 [@media(max-height:760px)]:h-7 ' + (open ? 'border-teal-600 bg-white ring-2 ring-teal-500/20' : 'border-slate-200 bg-white/90')}
+        className={'flex h-8 w-full items-center justify-between rounded-full border px-3.5 py-1 text-left text-[13px] transition-colors focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600/20 [@media(max-height:760px)]:h-7 ' + (open ? 'border-teal-600 bg-white ring-2 ring-teal-600/20' : 'border-slate-200 bg-white/90')}
       >
         <span className={selectedRole ? 'font-medium text-slate-900' : 'text-slate-400'}>
           {selectedRole?.label || 'Select the role you are requesting'}
@@ -71,7 +71,7 @@ function RequestedRoleDropdown({ value, onChange }: { value: string; onChange: (
       {open && (
         <div
           role="listbox"
-          className="absolute left-0 right-0 top-[calc(100%+4px)] z-30 max-h-48 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl shadow-teal-950/12 [scrollbar-width:thin]"
+          className="absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-h-48 space-y-0.5 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lg shadow-slate-900/10 [scrollbar-width:thin]"
         >
           {REQUESTABLE_ROLES.map((role) => {
             const selected = role.value === value;
@@ -86,7 +86,7 @@ function RequestedRoleDropdown({ value, onChange }: { value: string; onChange: (
                   onChange(role.value);
                   setOpen(false);
                 }}
-                className={'flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-left text-[13px] font-semibold transition-colors ' + (selected ? 'bg-teal-50 text-teal-800' : 'text-slate-700 hover:bg-emerald-50 hover:text-teal-800')}
+                className={'flex w-full items-center justify-between rounded-xl px-3.5 py-2 text-left text-[13px] font-semibold transition-colors ' + (selected ? 'bg-teal-50/90 text-teal-900' : 'text-slate-700 hover:bg-teal-50 hover:text-teal-900')}
               >
                 {role.label}
                 {selected && <Check className="h-4 w-4" />}
@@ -266,7 +266,6 @@ export function RequestAccountApproval() {
             <>
               <div className="mb-1 text-center">
                 <h2 className="text-[20px] font-extrabold leading-tight text-slate-900 sm:text-[22px] [@media(max-height:640px)]:text-[18px]">Request Account Approval</h2>
-                <p className="mt-0.5 text-[12px] font-medium text-slate-500 [@media(max-height:760px)]:hidden">Submit your details for authorized staff review.</p>
               </div>
 
               {googleUnregisteredNotice && (
@@ -465,7 +464,7 @@ export function RequestAccountApproval() {
                     {isRequestSubmitting ? "Submitting..." : "Submit Request"}
                   </button>
                   
-                  <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                  <div className="mt-1 flex items-center text-[11px] text-slate-400">
                     <Link
                       to="/login"
                       className="inline-flex items-center text-[13px] font-medium text-slate-500 transition-colors hover:text-teal-700 focus:outline-none"
@@ -473,9 +472,6 @@ export function RequestAccountApproval() {
                       <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
                       Back to Sign In
                     </Link>
-                    <span className="hidden sm:inline font-medium text-slate-400">
-                      Account requests are reviewed by authorized clinic administrators.
-                    </span>
                   </div>
                 </div>
               </form>

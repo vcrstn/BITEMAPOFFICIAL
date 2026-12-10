@@ -18,8 +18,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         <input
           ref={ref}
           aria-invalid={error ? true : undefined}
-          className={`h-10 w-full rounded-xl border bg-input-background px-3.5 text-sm text-foreground shadow-xs placeholder:text-muted-foreground/75 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-ring/20 transition-all ${
-            error ? 'border-destructive' : 'border-input'
+          className={`h-10 w-full rounded-xl border px-3.5 text-sm placeholder:text-muted-foreground/75 focus:outline-none transition-all ${
+            props.readOnly
+              ? 'bg-slate-50 text-muted-foreground shadow-none cursor-default focus:ring-0'
+              : 'bg-input-background text-foreground shadow-xs focus:border-primary/60 focus:ring-2 focus:ring-ring/20'
+          } ${
+            error ? 'border-destructive' : props.readOnly ? 'border-border' : 'border-input'
           } ${className}`}
           {...props}
         />

@@ -69,3 +69,15 @@ test('Barangay combobox filters Digos City barangays on type and City/Municipali
   assert.match(patientRecordForm, /name\.toLowerCase\(\)\.startsWith\(query\)/);
   assert.match(patientRecordForm, /label="City \/ Municipality \*"[\s\S]*?options=\{municipalityOptions\}/);
 });
+
+test('PatientRecordForm uses refined hierarchy, 2-column grids, auto-filled province, gated SMS checkbox, and ghost Cancel', () => {
+  assert.match(patientRecordForm, /text-lg font-bold text-foreground">Patient Information<\/h2>/);
+  assert.match(patientRecordForm, /\* Required fields/);
+  assert.doesNotMatch(patientRecordForm, /\(Optional\)/);
+  assert.match(patientRecordForm, /readOnly=\{isProvinceAutoFilled\}/);
+  assert.doesNotMatch(patientRecordForm, /xl:grid-cols-4/);
+  assert.match(patientRecordForm, /disabled=\{!hasValidContactNumber\}/);
+  assert.match(patientRecordForm, /Enter a contact number to enable SMS reminders/);
+  assert.doesNotMatch(patientRecordForm, /Not entered|Not provided/);
+  assert.match(patientRecordForm, /variant="ghost"[\s\S]*?Cancel/);
+});

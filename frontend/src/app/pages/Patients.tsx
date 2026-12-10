@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { Header } from '../components/Layout/Header';
 import { Button } from '../components/ui/Button';
+import { BaseSelect } from '../components/ui/BaseSelect';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import {
   barangaysAPI,
@@ -138,23 +139,24 @@ export function Patients() {
                   className="h-10 w-full rounded-xl border border-input bg-input-background pl-10 pr-4 text-sm shadow-xs focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-ring/20 transition-all"
                 />
               </div>
-              <div className="flex min-w-[180px] items-center gap-2 rounded-xl border border-input bg-input-background px-3">
-                <Filter className="h-4 w-4" />
-                <select
-                  aria-label="Filter patients by barangay"
-                  value={barangayId}
-                  onChange={(event) => {
-                    setBarangayId(event.target.value);
-                    setCurrentPage(1);
-                  }}
-                  className="h-10 min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none"
-                >
-                  <option value="">All barangays</option>
-                  {barangays.map((barangay) => (
-                    <option key={barangay.id} value={barangay.id}>{barangay.name}</option>
-                  ))}
-                </select>
-              </div>
+              <BaseSelect
+                aria-label="Filter patients by barangay"
+                value={barangayId}
+                searchable
+                searchPlaceholder="Search barangay..."
+                onValueChange={(value) => {
+                  setBarangayId(value);
+                  setCurrentPage(1);
+                }}
+                options={[
+                  { value: '', label: 'All barangays' },
+                  ...barangays.map((barangay) => ({
+                    value: String(barangay.id),
+                    label: barangay.name,
+                  })),
+                ]}
+                className="min-w-[200px]"
+              />
               {canCreatePatient && (
                 <Button variant="primary" size="md" onClick={handleCreate}>
                   <Plus className="h-4 w-4" />
@@ -267,17 +269,20 @@ export function Patients() {
               Showing {pagination.from || 0}-{pagination.to || 0} of {pagination.total} patients
             </p>
             <div className="flex flex-wrap items-center gap-2">
-              <select
+              <BaseSelect
+                size="sm"
                 aria-label="Patients per page"
-                value={perPage}
-                onChange={(event) => {
-                  setPerPage(Number(event.target.value) as 10 | 20 | 25 | 50);
+                value={String(perPage)}
+                onValueChange={(value) => {
+                  setPerPage(Number(value) as 10 | 20 | 25 | 50);
                   setCurrentPage(1);
                 }}
-                className="h-9 rounded-lg border border-input bg-input-background px-2 text-sm text-foreground"
-              >
-                {[10, 20, 25, 50].map((size) => <option key={size} value={size}>{size} per page</option>)}
-              </select>
+                options={[10, 20, 25, 50].map((size) => ({
+                  value: String(size),
+                  label: `${size} per page`,
+                }))}
+                className="w-[136px]"
+              />
               <Button
                 type="button"
                 variant="outline"
