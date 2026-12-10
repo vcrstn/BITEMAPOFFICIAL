@@ -9,6 +9,15 @@ storage/*.key
 phpunit.xml
 
 # Local runtime state must never be baked into an image (may contain patient data / local paths)
+.tmp-appdata/
+*.sql
+*.sql.gz
+*.bak
+bitemap-backup-*.json
+storage/app/private/*
+!storage/app/private/.gitignore
+storage/app/public/*
+!storage/app/public/.gitignore
 storage/logs/*
 !storage/logs/.gitignore
 storage/framework/cache/*

@@ -23,6 +23,8 @@ backend/storage/app/private/backups/
 .env.*
 !.env.example
 !.env.docker.example
+!.env.prod.example
+.env.prod
 *.pem
 *.p12
 *.pfx
