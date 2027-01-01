@@ -77,7 +77,7 @@ export function Header({ title, breadcrumbs = [] }: HeaderProps) {
               className={'relative flex h-9 w-9 items-center justify-center rounded-full border bg-card shadow-sm transition-colors ' + (alertCount > 0 ? 'border-destructive/35 bg-destructive-bg hover:bg-destructive-bg' : 'border-border hover:border-primary/40 hover:bg-primary-bg')}
               aria-label="Open notifications"
             >
-              <AppIcon name="bell" preset="button" className={alertCount > 0 ? 'text-destructive' : 'text-muted-foreground'} />
+              <AppIcon name="notifications" preset="button" className={alertCount > 0 ? 'text-destructive' : 'text-muted-foreground'} />
               {alertCount > 0 && (
                 <span className="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-destructive text-white text-[11px] font-bold flex items-center justify-center ring-2 ring-background">
                   {priorityCount > 9 ? '9+' : priorityCount}
@@ -111,7 +111,7 @@ export function Header({ title, breadcrumbs = [] }: HeaderProps) {
                     >
                       <div className="flex items-start gap-3">
                         <div className={'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ' + (alert.tone === 'danger' ? 'bg-destructive-bg text-destructive' : alert.tone === 'warning' ? 'bg-warning-bg text-warning' : 'bg-primary-bg text-primary')}>
-                          {alert.tone === 'danger' ? <AppIcon name="warning" size={15} /> : <AppIcon name="bell" size={15} />}
+                          {alert.tone === 'danger' ? <AppIcon name="warning" size={15} /> : <AppIcon name="notifications" size={15} />}
                         </div>
                         <div className="min-w-0">
                           <p className="text-sm font-medium text-foreground">{alert.title}</p>
@@ -129,7 +129,7 @@ export function Header({ title, breadcrumbs = [] }: HeaderProps) {
                     >
                       <div className="flex items-start gap-3">
                         <div className={'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ' + (primaryClinicAlert?.tone === 'danger' ? 'bg-destructive-bg text-destructive' : primaryClinicAlert?.tone === 'warning' ? 'bg-warning-bg text-warning' : 'bg-primary-bg text-primary')}>
-                          {primaryClinicAlert?.tone === 'danger' ? <AppIcon name="warning" size={16} /> : <AppIcon name="bell" size={16} />}
+                          {primaryClinicAlert?.tone === 'danger' ? <AppIcon name="warning" size={16} /> : <AppIcon name="notifications" size={16} />}
                         </div>
                         <div className="min-w-0">
                           <p className="text-sm font-semibold leading-5 text-foreground">{primaryClinicSummary}</p>

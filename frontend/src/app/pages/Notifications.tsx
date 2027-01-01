@@ -17,6 +17,7 @@ import {
   User,
   X,
 } from 'lucide-react';
+import { Header } from '../components/Layout/Header';
 import { ICON_STROKE_WIDTH } from '../components/ui/AppIcon';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
