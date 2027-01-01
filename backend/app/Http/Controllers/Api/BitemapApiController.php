@@ -997,17 +997,8 @@ class BitemapApiController extends Controller
     public function pepDoseInventoryOptions(): JsonResponse
     {
         try {
-            $hasBrand = Schema::hasColumn('inventory', 'brand');
-            $columns = ['id', 'item_name', 'item_type', 'current_stock'];
-            if ($hasBrand) {
-                $columns[] = 'brand';
-            }
-
-            $items = Inventory::query()
-                ->select($columns)
-                ->whereHas('batches', fn ($query) => $query
-                    ->where('quantity_remaining', '>', 0)
-                    ->whereDate('expiry_date', '>=', today()))
+            $today = today()->toDateString();
+            $inventories = Inventory::query()
                 ->with(['batches' => fn ($query) => $query
                     ->select([
                         'id',
@@ -1016,67 +1007,69 @@ class BitemapApiController extends Controller
                         'quantity_remaining',
                         'expiry_date',
                     ])
-                    ->where('quantity_remaining', '>', 0)
-                    ->whereDate('expiry_date', '>=', today())
                     ->orderBy('expiry_date')
                     ->orderBy('id')])
                 ->orderBy('item_name')
-                ->get()
-                ->filter(fn (Inventory $inventory) => $this->isSelectablePepVaccineInventory($inventory))
-                ->map(function (Inventory $inventory) {
-                    $usableBatchStock = (int) $inventory->batches->sum('quantity_remaining');
+                ->get();
+
+            $items = collect();
+            $unavailable = collect();
+
+            foreach ($inventories as $inventory) {
+                if (! $this->isEligiblePepVaccineInventory($inventory)) {
+                    continue;
+                }
+
+                $batches = $inventory->batches;
+                $unexpiredBatches = $batches->filter(
+                    fn (InventoryBatch $batch): bool => $batch->expiry_date !== null
+                        && $batch->expiry_date->toDateString() >= $today
+                );
+                $usableBatches = $unexpiredBatches->filter(
+                    fn (InventoryBatch $batch): bool => (int) $batch->quantity_remaining > 0
+                )->values();
+
+                if ($usableBatches->isNotEmpty() && $this->isSelectablePepVaccineInventory($inventory)) {
+                    $usableBatchStock = (int) $usableBatches->sum('quantity_remaining');
                     $effectiveStock = (int) $inventory->current_stock > 0
                         ? (int) $inventory->current_stock
                         : $usableBatchStock;
 
-                    return [
+                    $items->push([
                         'id' => $inventory->id,
                         'item_name' => $inventory->item_name,
                         'current_stock' => $effectiveStock,
-                        'batches' => $inventory->batches->map(fn (InventoryBatch $batch) => [
+                        'batches' => $usableBatches->map(fn (InventoryBatch $batch) => [
                             'id' => $batch->id,
                             'inventory_id' => $batch->inventory_id,
                             'batch_number' => $batch->batch_number,
                             'quantity_remaining' => $batch->quantity_remaining,
                             'expiry_date' => optional($batch->expiry_date)->toDateString(),
                         ])->values(),
-                    ];
-                })
-                ->values();
+                    ]);
 
-            // Vaccine products without a usable lot/batch cannot be selected:
-            // doses must be traceable to a specific unexpired batch with remaining quantity.
-            $eligibleIds = $items->pluck('id')->all();
-            $unavailable = Inventory::query()
-                ->select($columns)
-                ->whereNotIn('id', $eligibleIds)
-                ->withCount([
-                    'batches',
-                    'batches as unexpired_batches_count' => fn ($query) => $query->whereDate('expiry_date', '>=', today()),
-                    'batches as usable_batches_count' => fn ($query) => $query
-                        ->where('quantity_remaining', '>', 0)
-                        ->whereDate('expiry_date', '>=', today()),
-                ])
-                ->orderBy('item_name')
-                ->get()
-                ->filter(fn (Inventory $inventory) => $this->isEligiblePepVaccineInventory($inventory))
-                ->map(fn (Inventory $inventory) => [
+                    continue;
+                }
+
+                // Vaccine products without a usable lot/batch cannot be selected:
+                // doses must be traceable to a specific unexpired batch with remaining quantity.
+                $unavailable->push([
                     'id' => $inventory->id,
                     'item_name' => $inventory->item_name,
                     'current_stock' => $inventory->current_stock,
                     'reason' => match (true) {
-                        (int) $inventory->batches_count === 0 => 'no_batch',
-                        (int) $inventory->unexpired_batches_count === 0 => 'batches_expired',
-                        (int) $inventory->usable_batches_count > 0 => 'product_stock_zero',
+                        $batches->count() === 0 => 'no_batch',
+                        $unexpiredBatches->count() === 0 => 'batches_expired',
+                        $usableBatches->count() > 0 => 'product_stock_zero',
                         default => 'batches_depleted',
                     },
-                ])
-                ->values();
+                ]);
+            }
 
             return response()->json([
                 'success' => true,
-                'data' => $items,
-                'meta' => ['unavailable' => $unavailable],
+                'data' => $items->values(),
+                'meta' => ['unavailable' => $unavailable->values()],
             ]);
         } catch (\Throwable $e) {
             Log::error('Failed to load PEP dose inventory options', [

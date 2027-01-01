@@ -129,6 +129,11 @@ class AuthSessionSecurity
 
     public static function approvalStatus(User $user): string
     {
+        $attributes = $user->getAttributes();
+        if (array_key_exists('approval_status', $attributes)) {
+            return (string) ($attributes['approval_status'] ?? 'approved');
+        }
+
         try {
             if (Schema::hasColumn('users', 'approval_status')) {
                 return (string) ($user->approval_status ?? 'approved');

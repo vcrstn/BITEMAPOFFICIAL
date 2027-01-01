@@ -19,8 +19,23 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => EnsureUserHasRole::class,
         ]);
+
+        // API routes are stateless Bearer-token endpoints and do not expose a web login route.
+        // Prevent unauthenticated API requests without Accept: application/json from attempting
+        // route('login') redirects while preserving standard behavior for non-API web routes.
+        $middleware->redirectGuestsTo(function (Request $request): ?string {
+            if ($request->is('api', 'api/*') || $request->expectsJson()) {
+                return null;
+            }
+
+            return route('login');
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request, Throwable $exception): bool => $request->is('api', 'api/*') || $request->expectsJson()
+        );
+
         $exceptions->render(function (Throwable $exception, Request $request) {
             if (! $request->is('api/public/*')) {
                 return null;
