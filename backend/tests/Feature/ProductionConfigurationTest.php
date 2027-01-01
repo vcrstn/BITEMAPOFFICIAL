@@ -84,6 +84,8 @@ class ProductionConfigurationTest extends TestCase
 
     public function test_session_cookie_security_and_sanctum_expiration_defaults(): void
     {
+        $hadServerAppEnv = array_key_exists('APP_ENV', $_SERVER);
+
         $prodSession = $this->loadConfigWithEnv('session', [
             'APP_ENV' => 'production',
             'SESSION_SECURE_COOKIE' => null,
@@ -106,6 +108,8 @@ class ProductionConfigurationTest extends TestCase
         ]);
         $this->assertSame(720, $sanctum['expiration']);
         $this->assertFalse($sanctum['last_used_at']);
+        $this->assertSame('testing', env('APP_ENV'));
+        $this->assertSame($hadServerAppEnv, array_key_exists('APP_ENV', $_SERVER));
     }
 
     public function test_google_oauth_config_comes_from_environment_and_defaults_to_null(): void
@@ -159,8 +163,16 @@ class ProductionConfigurationTest extends TestCase
         } finally {
             foreach ($previous as $key => [$getenv, $env, $server]) {
                 $getenv === false ? putenv($key) : putenv("{$key}={$getenv}");
-                $env === null ? null : $_ENV[$key] = $env;
-                $server === null ? null : $_SERVER[$key] = $server;
+                if ($env === null) {
+                    unset($_ENV[$key]);
+                } else {
+                    $_ENV[$key] = $env;
+                }
+                if ($server === null) {
+                    unset($_SERVER[$key]);
+                } else {
+                    $_SERVER[$key] = $server;
+                }
             }
         }
     }

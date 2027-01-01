@@ -653,10 +653,10 @@ class PepDoseInventoryWorkflowTest extends TestCase
 
         $catalogNames = collect($catalogResponse->json('meta.catalog'))->pluck('item_name')->all();
         $this->assertSame([
-            'Anti-Rabies Vaccine — Abhayrab',
-            'Tetanus Toxoid — Abhaytox / Bett',
-            'Equine RIG (eRIG) — Equirab',
-            'Human RIG (hRIG) — Berirab',
+            'Anti-Rabies Vaccine',
+            'Tetanus Toxoid',
+            'Equine RIG (eRIG)',
+            'Human RIG (hRIG)',
         ], $catalogNames);
 
         // Initial stock > 0 requires batch_number and expiry_date.

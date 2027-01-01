@@ -421,4 +421,61 @@ class AuthenticationSecurityTest extends TestCase
 
         RateLimiter::clear('test');
     }
+
+    public function test_unauthenticated_api_requests_return_401_with_or_without_json_accept_header(): void
+    {
+        $this->withHeaders(['Accept' => 'application/json'])
+            ->get('/api/auth/session')
+            ->assertStatus(401)
+            ->assertJsonPath('message', 'Unauthenticated.');
+
+        // Requests without Accept: application/json (or with browser-style Accept: text/html)
+        // must still return JSON 401 instead of attempting a web login route redirect (500).
+        $this->withServerVariables(['HTTP_ACCEPT' => ''])
+            ->get('/api/auth/session')
+            ->assertStatus(401)
+            ->assertJsonPath('message', 'Unauthenticated.');
+
+        $this->withHeaders(['Accept' => 'text/html'])
+            ->get('/api/patients')
+            ->assertStatus(401)
+            ->assertJsonPath('message', 'Unauthenticated.');
+
+        $this->withServerVariables(['HTTP_ACCEPT' => ''])
+            ->post('/api/patients')
+            ->assertStatus(401)
+            ->assertJsonPath('message', 'Unauthenticated.');
+    }
+
+    public function test_authenticated_and_unauthorized_api_requests_preserve_expected_statuses_without_json_accept_header(): void
+    {
+        $doctor = User::factory()->create([
+            'role' => 'doctor',
+            'is_active' => true,
+            'approval_status' => 'approved',
+        ]);
+
+        $token = $doctor->createToken('bitemap-web')->plainTextToken;
+
+        $this->withHeaders([
+            'Authorization' => 'Bearer '.$token,
+            'Accept' => 'application/json',
+        ])->get('/api/auth/session')
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('user.role', 'doctor');
+
+        $this->withServerVariables(['HTTP_ACCEPT' => ''])
+            ->withHeader('Authorization', 'Bearer '.$token)
+            ->get('/api/auth/session')
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('user.role', 'doctor');
+
+        $this->withServerVariables(['HTTP_ACCEPT' => ''])
+            ->withHeader('Authorization', 'Bearer '.$token)
+            ->get('/api/users')
+            ->assertStatus(403)
+            ->assertJsonPath('error', 'You do not have permission to perform this action.');
+    }
 }
